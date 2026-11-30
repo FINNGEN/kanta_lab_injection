@@ -4,11 +4,12 @@ Site: https://finngen.github.io/kanta_lab_injection/
 
 `data/injection_results.tsv` on `master` is the release consumed by
 [kanta_lab_preprocessing](https://github.com/FINNGEN/kanta_lab_preprocessing)'s engine, which
-fetches it at run time. The Usagi reference tables (`LABfi.tsv`,
-`quantity_source_unit_conversion.tsv`) are refreshed from
-[kanta_lab_harmonisation_public](https://github.com/FINNGEN/kanta_lab_harmonisation_public) on
-load by `reference_data.py`, falling back to the snapshots in `reference/` when offline — the
-same sources and mechanism the engine uses.
+fetches it at run time. The mapping, the secondary unit fixes and the conversions come from one table,
+`DATA/4_BuildHarmonisationTable/harmonisationTable.tsv` of
+[kanta_lab_harmonisation_public](https://github.com/FINNGEN/kanta_lab_harmonisation_public) (branch
+`kanta_v4_matchtogeneratedname_wip`, `--harmonization-branch` to change it), read on load by
+`scripts/common/reference_data.py`. When GitHub can't be reached it falls back to kanta_lab_preprocessing's copy next to
+this repo (`src/kanta/engine/data/harmonisationTable.tsv`, refreshed by each engine run), so both read the same table.
 
 The goal is to identify lab measurements that have a numeric value but are missing a unit, and to characterise the unit distribution of the matching records that do have a unit — so that a unit can be confidently assigned to the missing ones.
 
@@ -34,7 +35,7 @@ The goal is to identify lab measurements that have a numeric value but are missi
 | --- | --- |
 | `scripts/common/` | Shared code: the KS / T / MAD engine (`injection_engine.py`), what may be published (`disclosure.py`), `split_eval.py`, the Usagi reference tables (`reference_data.py`), reference-range logic (`ranges.py`), the ClickHouse helper (`clickhouse.py`) |
 | `scripts/primary/` | Primary injection: `test_name_injection.py` (→ `data/injection_results.tsv`), its scatter plot, and `release_check.py` (checks the release files before they are published) |
-| `scripts/unharmonized/` | Secondary injection: `suggest.py` (suggested fixes for rows that failed harmonization → `data/unharmonized/`), the older single-test `unharmonized_injection.py`, `omop_unit_table.py`, and `make_synthetic.py` for local tests |
+| `scripts/unharmonized/` | Secondary injection: `suggest.py` (suggested fixes for rows that failed harmonization → `data/unharmonized/`), `omop_unit_table.py`, and `make_synthetic.py` for local tests |
 | `scripts/site/` | The website: `build.py` builds everything, `primary.py` the injection results pages, `unharmonized.py` the suggestions portal |
 | `scripts_ref/` | Reference-range experiments (not part of the release) |
 | `data/` | Released files. `data/injection_results.tsv` is fetched by kanta_lab_preprocessing, so it stays at this path |
@@ -301,7 +302,7 @@ Each group gets a **result**:
   - high confidence: values (KS or T) and ranges agree;
   - medium: only one kind of evidence, or values pass only the MAD test.
 - **Unit is right: approve the Usagi row**: the best fit is the group's own unit (same confidence levels). Nothing
-  changes in `omop_injection.tsv`: the rows fail only because the `(test, unit)` row in Usagi is unchecked or
+  changes in the unit fixes: the rows fail only because the `(test, unit)` row in Usagi is unchecked or
   missing, and approving it (`NEEDS`) lets them harmonize with the existing conversion.
 - **Review: values and ranges disagree**
 - **Review: needs a split**: the ranges point to two units.
@@ -354,13 +355,15 @@ Outputs:
 - `not_decidable.tsv`: the not-decidable groups, with reason and what each needs.
 - `groups.tsv`: both lists together (used for the portal).
 - `candidates.tsv`: the evidence per candidate unit.
-- `proposed_omop_injection.tsv`: the suggested fixes in `omop_injection.tsv` format, compared with the current rules.
+- `proposed_omop_injection.tsv`: the suggested fixes (test, source unit, fixed unit), compared with the current rules
+  (the harmonisation table's unit fixes).
 - `summary.md`
 - `validated.tsv`: the secondary rules checked against the data (below).
 - `plot_data.json.gz`: aggregates only. Counts under 5 are hidden, a concept's harmonized-row count is only given from 100 up (the minimum to compare against), and reference texts are never read.
 
 **Validating the secondary rules** (`scripts/unharmonized/validate.py`, part of every run; `--no-validation` skips it).
-A rule in `omop_injection.tsv` rewrites `MEASUREMENT_UNIT` right after the engine's snapshot
+A rule (a unit fix of the harmonisation table: `UNIT` differs from `MEASUREMENT_UNIT`) rewrites `MEASUREMENT_UNIT`
+right after the engine's snapshot
 `cleaned-post-inj::MEASUREMENT_UNIT`, so the rows it changed are the rows where the two differ. Each rule applied in
 the run is checked with the same decision engine, as if it did not exist: its rows are evaluated with the unit they had
 before the rule, and the concept comes from Usagi alone. `validated.tsv` has one row per rule, with `VALIDATION`:
@@ -419,6 +422,6 @@ evidence as a suggestion (candidates, values, reference ranges, unit history up 
 ```bash
 python3 scripts/unharmonized/make_synthetic.py --out /mnt/disks/data/kanta/tmp/unharm
 python3 scripts/unharmonized/suggest.py --input /mnt/disks/data/kanta/tmp/unharm/synthetic_engine.parquet --out-dir /mnt/disks/data/kanta/tmp/unharm/out \
-    --dump-dir /mnt/disks/data/kanta/tmp/unharm/dump --injection-table /mnt/disks/data/kanta/tmp/unharm/omop_injection.tsv
+    --dump-dir /mnt/disks/data/kanta/tmp/unharm/dump --unit-fixes /mnt/disks/data/kanta/tmp/unharm/unit_fixes.tsv
 python3 scripts/site/build.py --unharmonized-dir /mnt/disks/data/kanta/tmp/unharm/out --out-dir /mnt/disks/data/kanta/tmp/unharm/site --no-github
 ```

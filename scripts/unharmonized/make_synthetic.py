@@ -2,7 +2,7 @@
 """
 make_synthetic.py — a small engine-like parquet for testing suggest.py and the portal locally.
 
-Uses real test names, units and OMOP concepts from reference/LABfi.tsv, so the Usagi and
+Uses real test names, units and OMOP concepts from the harmonisation table, so the mapping and
 conversion-table lookups behave as on real data, but every value, range, lab and date is
 invented. One scenario per case the suggestions have to handle:
 
@@ -37,7 +37,7 @@ minimum-N rules must catch (scripts/common/disclosure.py):
   du-alb · mg              its few rows with a range come from 3 people: the coverage and the range
                            shares are not published
 
-Rows a secondary rule (omop_injection.tsv) changed, as the engine leaves them: MEASUREMENT_UNIT is
+Rows a secondary rule (a unit fix of the harmonisation table) changed, as the engine leaves them: MEASUREMENT_UNIT is
 the rule's fix, cleaned-post-inj::MEASUREMENT_UNIT the unit before it (validate.py's cases):
 
   p-krea · umoll → umol/l      values and ranges in umol/l: Confirmed (high)
@@ -57,7 +57,7 @@ the rule's fix, cleaned-post-inj::MEASUREMENT_UNIT the unit before it (validate.
 The rules' rows that harmonized must not be in the harmonized comparison data (suggest.py leaves out
 every row a rule changed): fp-pth's pmol/l concept would otherwise carry ng/l-sized values.
 
-Writes OUT/synthetic_engine.parquet and OUT/omop_injection.tsv (a stand-in for the current
+Writes OUT/synthetic_engine.parquet and OUT/unit_fixes.tsv (TEST_NAME, MEASUREMENT_UNIT, UNIT: a stand-in for the current
 rules, so "same as / different from the current rule" can be tested).
 
   python3 scripts/unharmonized/make_synthetic.py --out /mnt/disks/data/claude/unharm_synth
@@ -271,10 +271,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     df.to_parquet(args.out / "synthetic_engine.parquet", index=False)
     table = RULES + [(t, u, f) for t, u, f, *_, in_table in RULED if in_table]
-    pd.DataFrame([{"TEST_NAME_ABBREVIATION": t, "source_unit_clean": u, "source_unit_clean_fix": f,
-                   "notes": "synthetic", "INJECTION_NOTES": "VALID"} for t, u, f in table]
-                 ).to_csv(args.out / "omop_injection.tsv", sep="\t", index=False)
-    print(f"Wrote {args.out}/synthetic_engine.parquet ({len(df):,} rows) and omop_injection.tsv")
+    pd.DataFrame([{"TEST_NAME": t, "MEASUREMENT_UNIT": "" if u == "NA" else u, "UNIT": "" if f == "NA" else f}
+                  for t, u, f in table]).to_csv(args.out / "unit_fixes.tsv", sep="\t", index=False)
+    print(f"Wrote {args.out}/synthetic_engine.parquet ({len(df):,} rows) and unit_fixes.tsv")
 
 
 if __name__ == "__main__":

@@ -114,7 +114,6 @@ from release_check import check_release                                    # noq
 
 REPO = Path(__file__).resolve().parents[2]
 RELEASE_DIR = REPO / "data" / "unharmonized"
-DEFAULT_INJECTION_TABLE = REPO.parent / "kanta_lab_preprocessing" / "src" / "kanta" / "engine" / "data" / "omop_injection.tsv"
 
 DUMP_FORMAT = 4      # bump when the dumps' columns change: old dumps are rebuilt (3: PERSON,
                      # 4: ruled.parquet, the rows a secondary rule changed)
@@ -663,11 +662,7 @@ class Usagi:
         self.unchecked_concepts = unc.groupby("TEST")["OMOP"].agg(lambda s: sorted(set(s))).to_dict()
         q = m[~m["QUANTITY"].isin(["NA", ""]) & ~m["OMOP"].isin(["0", "NA"])]
         self.quantity = q.groupby("OMOP")["QUANTITY"].agg(lambda s: s.value_counts().index[0]).to_dict()
-        try:
-            names = pd.read_csv(rd.USAGI_MAPPING_FILE, sep="\t", dtype=str, keep_default_na=False)
-            self.name = dict(zip(names["harmonization_omop::OMOP_ID"], names["harmonization_omop::OMOP_NAME"]))
-        except Exception:
-            self.name = {}
+        self.name = rd.get_concept_names()
         conv = rd.get_unit_conversion().copy()
         conv.columns = ["QUANTITY", "SRC", "TO", "CF", "ONLY"]
         self.conv = conv.fillna("")
@@ -728,13 +723,11 @@ class Usagi:
         return cands, sorted(formula - set(conv)), q
 
 
-def load_injection_table(path):
-    if not path or not Path(path).exists():
-        return {}
-    t = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
-    t["source_unit_clean"] = t["source_unit_clean"].replace("", "NA")
-    t["source_unit_clean_fix"] = t["source_unit_clean_fix"].replace("", "NA")
-    return {(a, u): f for a, u, f in zip(t["TEST_NAME_ABBREVIATION"], t["source_unit_clean"], t["source_unit_clean_fix"])}
+def load_injection_table(path=None):
+    """The secondary-injection rules, (test, unit before the fix) -> fixed unit: by default the harmonisation table's
+    unit-fix rows (rd.get_unit_fix_rules()); with a path, a TSV in the table's columns (TEST_NAME, MEASUREMENT_UNIT,
+    UNIT), e.g. a synthetic test set's stand-in rules (rd.read_unit_fixes())."""
+    return dict(rd.get_unit_fix_rules()) if path is None else rd.read_unit_fixes(path)
 
 
 # ---------------------------------------------------------------------------
@@ -1293,8 +1286,10 @@ def build_parser():
     p.add_argument("--split-share", type=float, default=0.2, help="Share for a second unit to call a split")
     p.add_argument("--min-cell", type=int, default=dc.MIN_SUBJECTS,
                    help="Fewest people behind any published group, count or share")
-    p.add_argument("--injection-table", type=Path, default=DEFAULT_INJECTION_TABLE,
-                   help="Current omop_injection.tsv, to compare against (skipped if missing)")
+    p.add_argument("--unit-fixes", type=Path, default=None,
+                   help="The secondary-injection rules to compare against: default the harmonisation table's unit-fix "
+                        "rows (UNIT != MEASUREMENT_UNIT); or a TSV in the table's columns (TEST_NAME, MEASUREMENT_UNIT, "
+                        "UNIT), e.g. make_synthetic.py's unit_fixes.tsv")
     p.add_argument("--no-validation", action="store_true",
                    help="Skip the validation of the secondary rules (validate.py, validated.tsv)")
     p.add_argument("--release", action="store_true",
@@ -1315,9 +1310,9 @@ def main():
     args.out_dir.mkdir(parents=True, exist_ok=True)
     data = Data(args.input, args.dump_dir / slug(Path(args.input).stem), args)
     usagi = Usagi()
-    rules = load_injection_table(args.injection_table)
-    print(f"Input: {args.input}\nCurrent injection rules: {len(rules)}"
-          + ("" if rules else f" (no table at {args.injection_table})"))
+    rules = load_injection_table(args.unit_fixes)
+    print(f"Input: {args.input}\nCurrent injection rules: {len(rules)} "
+          f"({args.unit_fixes or 'unit fixes of the harmonisation table, ' + rd.harmonisation_table_source()})")
 
     raw = data.groups()
     agg = (raw.sort_values("N", ascending=False)

@@ -1,5 +1,5 @@
 """
-validate.py — check the secondary-injection rules (omop_injection.tsv) against the data.
+validate.py — check the secondary-injection rules (the harmonisation table's unit fixes) against the data.
 
 In the engine, a rule (test, unit) → fixed unit rewrites MEASUREMENT_UNIT right after the snapshot
 cleaned-post-inj::MEASUREMENT_UNIT, and nothing changes the unit afterwards (the value is never
