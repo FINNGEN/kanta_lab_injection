@@ -32,7 +32,8 @@ Concept (CONCEPT_CASE), from the table's row for (test, unit) and the test's oth
                                          not fit the concept's property, the very case a unit fix solves):
                                          evaluated like a missing pair, against the row's own concept and
                                          the test's approved ones; a suggestion says the row is NOT-APPROVED
-                                         and needs a confirmation (NEEDS)
+                                         and needs a confirmation (NEEDS); when the pair's own unit fits,
+                                         no unit fix applies and it stays "Not decidable: not approved"
   Error in the harmonisation table       the pair is ERROR:* (e.g. PropertyUnitMismatch)
   No concept in the table                nothing to convert to
 
@@ -158,7 +159,7 @@ CONCEPT_CASES = {
     "noconcept":  "No concept in the table",
 }
 # the table's own decision (or problem) for a pair: no fix is suggested around it. NOT-APPROVED is not one:
-# its rows are evaluated (nd_rejected only when there is no concept to compare against)
+# its rows are evaluated (nd_rejected when there is no concept to compare against, or when its own unit fits)
 TABLE_DECISIONS = {"ignored": "nd_ignored", "tableerror": "nd_tableerror"}
 UNIT_CASES = {
     "missing":     "Unit missing",
@@ -171,6 +172,7 @@ UNIT_CASES = {
     "unconverted": "Unit not convertible",
     "row_missing": "Unit is right; table row missing",
     "row_conversion": "Unit is right; table row does not convert",
+    "row_rejected": "Unit is right; table row NOT-APPROVED",
     "notassessed": "Not assessed (no concept)",
 }
 RESULTS = {
@@ -1150,14 +1152,21 @@ def evaluate_group(g, data, table, rules, args, cache_targets, status=lambda ste
 
     # the best fit is the group's own unit (or one with the same conversion): no unit to change, only the
     # (test, unit) row is missing from the table
-    if result == "suggest" and pick is not None and (pick["unit"] == unit or unit in pick["same"]):
+    own_fits = result == "suggest" and pick is not None and (pick["unit"] == unit or unit in pick["same"])
+    if own_fits and concept_case == "rejected":
+        # NOT-APPROVED, and the pair's own unit fits: no unit fix can rescue it, so it stays the table's decision
+        # (often about the concept or its target unit, which the values cannot judge: the concept's harmonized
+        # rows may carry the same measurement under the same doubt)
+        result, conf = "nd_rejected", ""
+        reason = (f"The unit {unit_label(unit)} itself fits concept {pick['omop']}: {reason[0].lower()}{reason[1:]} "
+                  f"So no unit fix applies: whether these rows map to it is a mapping decision (the concept, or its "
+                  f"target unit {pick['target_unit']}), not a unit one.")
+    elif own_fits:
         result = "approve"
         row = f"({test}, {unit_label(unit)}) → {pick['omop']}"
         reason = (f"The unit {unit_label(unit)} is right: {reason[0].lower()}{reason[1:]} "
                   + (f"The table already has the row {row}, but these rows do not convert: check its conversion."
                      if pair_status == "APPROVED" else
-                     f"Approving the row {row} (NOT-APPROVED{why}) lets these rows harmonize with the existing "
-                     f"conversion." if concept_case == "rejected" else
                      f"Adding the row {row} to the harmonisation table lets these rows harmonize with the existing "
                      f"conversion."))
 
@@ -1184,6 +1193,8 @@ def evaluate_group(g, data, table, rules, args, cache_targets, status=lambda ste
         ucase = "missing"
     elif result == "approve":
         ucase = "row_conversion" if pair_status == "APPROVED" else "row_missing"
+    elif result == "nd_rejected":
+        ucase = "row_rejected"
     elif pick is not None:
         ucase = "synonym" if abs(pick["cf"] - 1) < 1e-9 and not pick["shift"] else "wrong"
     else:
@@ -1206,12 +1217,10 @@ def evaluate_group(g, data, table, rules, args, cache_targets, status=lambda ste
     elif result == "nd_noconv":
         needs.append("A numeric conversion into " + ", ".join(
             f"{cache_targets[o][0]} ({table.quantity.get(o) or 'no quantity'})" for o in concepts if o in cache_targets))
-    if pick is not None and (test, pick["unit"]) not in table.approved_pairs:
+    if pick is not None and result != "nd_rejected" and (test, pick["unit"]) not in table.approved_pairs:
         needs.append(f"Table row ({test}, {unit_label(pick['unit'])}) → {pick['omop']}")
     if concept_case == "rejected" and result == "suggest":
         needs.append(f"Confirm: ({test}, {unit_label(unit)}) is NOT-APPROVED in the table{why}")
-    elif concept_case == "rejected" and result == "approve":
-        needs.append(f"Table decision: approve ({test}, {unit_label(unit)}), now NOT-APPROVED{why}")
     if result == "suggest" and not chosen and len({c["omop"] for c in all_cands}) > 1:
         needs.append("Check the concept: the test maps to several concepts and only the values chose it")
 
