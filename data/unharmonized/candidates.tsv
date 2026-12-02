@@ -1,25 +1,60 @@
 GROUP_ID	CAND_ID	OMOP_ID	TARGET_UNIT	UNIT	SAME_SCALE_UNITS	CONVERSION_FACTOR	CONVERSION_SHIFT	KS_STAT	KS_PASS	T_PASS	MAD_DIST	MAD_THRESHOLD	MAD_PASS	VALUES	VALUES_DECIDED_BY	RANGE_MATCH	RANGE_ASSIGNED	PICKED
-u-suhteellinentiheys__1-e32b96	3019150|NA|1	3019150	1	NA	kg/l	1.0	0.0	0.015046035566909033	True	False	0.0	0.01200000000000001	True	PASS	KS	1.0	1.0	True
+pt-glomerulussuodosnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-18d5a5	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.059535000000000005	True	False	4.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glomerulussuodosnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-18d5a5	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	0.999865	False	False	74.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+glomerulussuodosnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-945ca0	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.04687860675365774	True	False	3.0	48.0	True	PASS	KS	1.0	1.0	True
+glomerulussuodosnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-945ca0	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	0.9998900000000001	False	False	75.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+pt-glomerulussuodosnopeus_estimoitu_ckd-epi-kaava_pt-gfre-3osatutkimus___ml_min_173m2-a0beb2	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.03615359535431739	True	False	2.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glomerulussuodosnopeus_estimoitu_ckd-epi-kaava_pt-gfre-3osatutkimus___ml_min_173m2-a0beb2	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	0.9997864173345591	False	False	76.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+pt-glomerulustensuodatusnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-c5d6da	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.07932284206252516	True	False	3.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glomerulustensuodatusnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-c5d6da	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	0.9998900000000001	False	False	75.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+u-suhteellinentiheys__1-e32b96	3019150|kg/l|1	3019150	1	kg/l	NA	1.0	0.0	0.015046035566909033	True	False	0.0	0.01200000000000001	True	PASS	KS	1.0	1.0	True
 p-tromboplastiiniaika_inr-tulos__1-c5a236	3032080|%|0.01	3032080	1	%		0.01	0.0	0.998575	False	False	217.5	180.0	False	FAIL		0.0	0.0	False
 p-tromboplastiiniaika_inr-tulos__1-c5a236	3032080|inr|1	3032080	1	inr	NA	1.0	0.0	0.22795285714285715	True	False	0.2999999999999998	1.799999999999999	True	PASS	KS	1.0	1.0	True
+vb-kokonaishemoglobiini_verikaasuanalysaattorista__g_l-657681	3000963|mg/l|0.001	3000963	g/L	mg/l		0.001	0.0	1.0	False	False	130871.0	39000.0	False	FAIL		0.0	0.0	False
+vb-kokonaishemoglobiini_verikaasuanalysaattorista__g_l-657681	3000963|g/l|1	3000963	g/L	g/l	mg/ml	1.0	0.0	0.05715194162020332	True	False	2.0	39.0	True	PASS	KS	1.0	1.0	True
 vb-o2-sis__ml_l-658977	40763791|%|1	40763791	%	%	ml/dl|vol%	1.0	0.0	0.6889935245581975	False	False	66.5	7.5	False	FAIL				False
 vb-o2-sis__ml_l-658977	40763791|ratio|100	40763791	%	ratio		100.0	0.0	1.0	False	False	76.895	0.07499999999999998	False	FAIL				False
+pt-glomerulussuodusnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-0cb43a	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.14919973861720048	True	False	8.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glomerulussuodusnopeus_estimoitu_ckd-epi-kaava__ml_min_173m2-0cb43a	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	0.9998900000000001	False	False	70.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+b-erytroblastit_absoluuttiset_automaattidiffi__e9_l-45cfcb	3021589|e6/l|1	3021589	10*6/L	e6/l		1.0	0.0	0.03992499999999988	True	False	0.0	0.0	True	PASS	KS			False
+b-erytroblastit_absoluuttiset_automaattidiffi__e9_l-45cfcb	3021589|e9/l|1000	3021589	10*6/L	e9/l		1000.0	0.0	0.032456269684153605	True	False	0.0	0.0	True	PASS	KS			True
 fs-ca___7_40__NA-627474	3016431|pmol/l|1e-09	3016431	mmol/L	pmol/l		1e-09	0.0	0.999995	False	False	1209999998.76	150000000.0	False	FAIL		0.0	0.0	False
 fs-ca___7_40__NA-627474	3016431|nmol/l|1e-06	3016431	mmol/L	nmol/l		1e-06	0.0	0.999995	False	False	1209998.76	150000.0	False	FAIL		0.0	0.0	False
 fs-ca___7_40__NA-627474	3016431|umol/l|0.001	3016431	mmol/L	umol/l		0.001	0.0	0.999995	False	False	1208.76	150.0	False	FAIL		0.0	0.0	False
 fs-ca___7_40__NA-627474	3016431|mmol/l|1	3016431	mmol/L	mmol/l		1.0	0.0	0.29221609789744085	True	False	0.030000000000000027	0.15000000000000013	True	PASS	KS	1.0	1.0	True
 fs-ca___7_40__NA-627474	3016431|mol/l|1000	3016431	mmol/L	mol/l		1000.0	0.0	1.0	False	False	1.23879	0.0001500000000000004	False	FAIL		0.0	0.0	False
+b-hkr__fl-8de092	3009542|%|1	3009542	%	%	ml/dl|vol%	1.0	0.0	0.9998950000000001	False	False	50.0	12.0	False	FAIL		0.0	0.0	False
+b-hkr__fl-8de092	3009542|ratio|100	3009542	%	ratio		100.0	0.0	1.0	False	False	88.61	0.11999999999999994	False	FAIL				False
+pt-glomerulussuodosnopeus_pt-gfreepiestimoitu_ckd-epi-kaava__ml_min_173m2-f659e7	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.2632236022701981	True	False	10.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glomerulussuodosnopeus_pt-gfreepiestimoitu_ckd-epi-kaava__ml_min_173m2-f659e7	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	88.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
 erytrosyytit__e6_l-f40654	3026361|e6/l|1e-06	3026361	10*12/L	e6/l		1e-06	0.0	0.999925	False	False	4329993.4	1320000.0	False	FAIL		0.0	0.0	False
 erytrosyytit__e6_l-f40654	3026361|e9/l|0.001	3026361	10*12/L	e9/l		0.001	0.0	0.9753424401110984	False	False	4323.4	1319.9999999999973	False	FAIL		0.0	0.0	False
 erytrosyytit__e6_l-f40654	3026361|e12/l|1	3026361	10*12/L	e12/l		1.0	0.0	0.5413988062724222	False	False	2.2699999999999996	1.3199999999999985	False	FAIL		0.0	0.0	False
-erytrosyytit__e6_l-f40654	3048402|u/field|1	3048402	/[HPF]	u/field		1.0	0.0	0.6385368953574858	False	False	5.6	3.0	False	FAIL		0.0	0.0	False
+erytrosyytit__e6_l-f40654	3048402|u/field|1	3048402	/[HPF]	u/field		1.0	0.0	0.6385368953574858	False	False	5.6	3.0	False	FAIL		0.0		False
+pt-glumerulussuodosnopeus_estimoitu_cjd-epikaava__ml_min_173m2-7be3e6	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.15397499999999986	True	False	8.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glumerulussuodosnopeus_estimoitu_cjd-epikaava__ml_min_173m2-7be3e6	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	70.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+kalsium_ionisoitunutph__ph-5c96c0	3016431|pmol/l|1e-09	3016431	mmol/L	pmol/l		1e-09	0.0	0.999995	False	False	1209999992.61	150000000.0	False	FAIL				False
+kalsium_ionisoitunutph__ph-5c96c0	3016431|nmol/l|1e-06	3016431	mmol/L	nmol/l		1e-06	0.0	0.999995	False	False	1209992.61	150000.0	False	FAIL				False
+kalsium_ionisoitunutph__ph-5c96c0	3016431|umol/l|0.001	3016431	mmol/L	umol/l		0.001	0.0	0.999995	False	False	1202.61	150.0	False	FAIL				False
+kalsium_ionisoitunutph__ph-5c96c0	3016431|mmol/l|1	3016431	mmol/L	mmol/l		1.0	0.0	0.9996777643816742	False	False	6.18	0.15000000000000013	False	FAIL				False
+kalsium_ionisoitunutph__ph-5c96c0	3016431|mol/l|1000	3016431	mmol/L	mol/l		1000.0	0.0	1.0	False	False	7.388789999999999	0.0001500000000000004	False	FAIL				False
 neutrofiilit__NA-d352c4	3017732|e6/l|0.001	3017732	10*9/L	e6/l		0.001	0.0	0.99868	False	False	3746.0	3690.0000000000014	False	FAIL				False
 neutrofiilit__NA-d352c4	3017732|e9/l|1	3017732	10*9/L	e9/l		1.0	0.0	0.6827656327218271	False	False	30.22	3.6900000000000013	False	FAIL				False
 neutrofiilit__NA-d352c4	3017732|e12/l|1000	3017732	10*9/L	e12/l		1000.0	0.0	0.9771621115687008	False	False	33.99622	0.003690000000000002	False	FAIL				False
 neutrofiilit__NA-d352c4	3018010|%|1	3018010	%	%		1.0	0.0	0.45792505615874207	False	False	25.0	27.0	True	PASS	MAD			True
+pt-glomerulussuodosnopeus_estimoitu_ckd-epi-kaav__ml_min_173m2-6c0320	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.11423452724208949	True	False	5.0	48.0	True	PASS	KS	1.0	1.0	True
+pt-glomerulussuodosnopeus_estimoitu_ckd-epi-kaav__ml_min_173m2-6c0320	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	73.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
 b-hba1c_t__NA-275372	3004410|mmol/mol|0.0914913+2.15005	3004410	%	mmol/mol		0.09149130833	2.150045746	0.363402467124071	False	False	11.996700005656152	15.083399999292617	True	PASS	MAD			True
 b-hba1c_t__NA-275372	3004410|%|1	3004410	%	%		1.0	0.0	0.9099200047646275	False	False	46.19	1.3800000000000026	False	FAIL				False
 b-hba1c_t__NA-275372	3004410|ratio|100	3004410	%	ratio		100.0	0.0	1.0	False	False	51.9419	0.01380000000000002	False	FAIL				False
+ab-kokonaishemoglobiini_verikaasuanalysaattorista__g_l-22210b	3000963|mg/l|0.001	3000963	g/L	mg/l		0.001	0.0	1.0	False	False	130881.0	39000.0	False	FAIL		0.0	0.0	False
+ab-kokonaishemoglobiini_verikaasuanalysaattorista__g_l-22210b	3000963|g/l|1	3000963	g/L	g/l	mg/ml	1.0	0.0	0.20241247458316391	True	False	12.0	39.0	True	PASS	KS	1.0	1.0	True
+s-osacdt__mg_l-881100	3025059|ug/l|0.001	3025059	mg/L	ug/l		0.001	0.0	1.0	False	False	44959.4	28800.0	False	FAIL				False
+s-osacdt__mg_l-881100	3025059|mg/l|1	3025059	mg/L	mg/l		1.0	0.0	0.16428334181589016	True	False	4.399999999999999	28.800000000000004	True	PASS	KS			True
+s-osacdt__mg_l-881100	3025059|g/l|1000	3025059	mg/L	g/l	mg/ml	1000.0	0.0	1.0	False	False	40.555	0.028799999999999992	False	FAIL				False
+s-osacdtr__g_l-e2a672	3004789|ug/l|0.001	3004789	mg/L	ug/l		0.001	0.0	0.999995	False	False	2209997.45	1170000.0	False	FAIL				False
+s-osacdtr__g_l-e2a672	3004789|mg/l|1	3004789	mg/L	mg/l		1.0	0.0	0.999995	False	False	2207.45	1170.0	False	FAIL				False
+s-osacdtr__g_l-e2a672	3004789|g/l|1000	3004789	mg/L	g/l	mg/ml	1000.0	0.0	0.30561144250168126	False	False	0.33999999999999986	1.1700000000000004	True	PASS	MAD			True
 b-pvk_tkd_ig__e9_l-5cc32e	3034092|%|1	3034092	%	%		1.0	0.0	0.8142390880234532	False	False	0.19	0.30000000000000004	True	PASS	MAD			True
 pt-gfre__form-165ca3	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.16756185796961653	True	False	10.0	48.0	True	PASS	KS	1.0	1.0	True
 pt-gfre__form-165ca3	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	68.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
@@ -28,33 +63,73 @@ u-bact__NA-5dbee0	3031040|e6/l|1	3031040	10*6/L	e6/l		1.0	0.0	0.0696503146423600
 u-bact__NA-5dbee0	3031040|e9/l|1000	3031040	10*6/L	e9/l		1000.0	0.0	0.7522190103344927	False	False	17.935000000000002	0.045	False	FAIL				False
 b-hkr__l_l-610cdd	3009542|%|1	3009542	%	%	ml/dl|vol%	1.0	0.0	0.9863764995857498	False	False	38.59	12.0	False	FAIL		0.0	0.0	False
 b-hkr__l_l-610cdd	3009542|ratio|100	3009542	%	ratio		100.0	0.0	0.21158558271195804	True	False	0.019999999999999962	0.11999999999999994	True	PASS	KS	1.0	1.0	True
+kolesteroli_highdensitylipoprotein_plasmasta_paastotilassa_fp-kol-hdl___mmol_l-8efe05	3023602|pmol/l|1e-09	3023602	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	1399999998.4199998	839999999.9999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoprotein_plasmasta_paastotilassa_fp-kol-hdl___mmol_l-8efe05	3023602|nmol/l|1e-06	3023602	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	1399998.42	839999.9999999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoprotein_plasmasta_paastotilassa_fp-kol-hdl___mmol_l-8efe05	3023602|umol/l|0.001	3023602	mmol/L	umol/l		0.001	0.0	1.0	False	False	1398.4199999999998	839.9999999999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoprotein_plasmasta_paastotilassa_fp-kol-hdl___mmol_l-8efe05	3023602|mmol/l|1	3023602	mmol/L	mmol/l		1.0	0.0	0.1686081024694862	True	False	0.18000000000000016	0.8399999999999994	True	PASS	KS	1.0	1.0	True
+kolesteroli_highdensitylipoprotein_plasmasta_paastotilassa_fp-kol-hdl___mmol_l-8efe05	3023602|mol/l|1000	3023602	mmol/L	mol/l		1000.0	0.0	1.0	False	False	1.5786	0.0008399999999999996	False	FAIL		0.0	0.0	False
+kolesteroli_plasmasta_paastotilassa_fp-kol___mmol_l-620fa8	3019900|pmol/l|1e-09	3019900	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	4599999994.699999	2399999999.9999986	False	FAIL		0.0	0.0	False
+kolesteroli_plasmasta_paastotilassa_fp-kol___mmol_l-620fa8	3019900|nmol/l|1e-06	3019900	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	4599994.7	2400000.0	False	FAIL		0.0	0.0	False
+kolesteroli_plasmasta_paastotilassa_fp-kol___mmol_l-620fa8	3019900|umol/l|0.001	3019900	mmol/L	umol/l		0.001	0.0	1.0	False	False	4594.7	2400.0000000000014	False	FAIL		0.0	0.0	False
+kolesteroli_plasmasta_paastotilassa_fp-kol___mmol_l-620fa8	3019900|mmol/l|1	3019900	mmol/L	mmol/l		1.0	0.0	0.28225988074957414	True	False	0.7000000000000002	2.3999999999999995	True	PASS	KS	1.0	1.0	True
+kolesteroli_plasmasta_paastotilassa_fp-kol___mmol_l-620fa8	3019900|mol/l|1000	3019900	mmol/L	mol/l		1000.0	0.0	1.0	False	False	5.2954	0.0024	False	FAIL		0.0	0.0	False
+triglyseridit_plasmasta_paastotilassa_fp-trigly___mmol_l-3b11a7	3025839|pmol/l|1e-09	3025839	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	1229999998.85	1170000000.0	False	FAIL		0.0	0.0	False
+triglyseridit_plasmasta_paastotilassa_fp-trigly___mmol_l-3b11a7	3025839|nmol/l|1e-06	3025839	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	1229998.85	1170000.0	False	FAIL		0.0	0.0	False
+triglyseridit_plasmasta_paastotilassa_fp-trigly___mmol_l-3b11a7	3025839|umol/l|0.001	3025839	mmol/L	umol/l		0.001	0.0	1.0	False	False	1228.85	1170.0	False	FAIL		0.0	0.0	False
+triglyseridit_plasmasta_paastotilassa_fp-trigly___mmol_l-3b11a7	3025839|mmol/l|1	3025839	mmol/L	mmol/l		1.0	0.0	0.07382416500994035	True	False	0.08000000000000007	1.17	True	PASS	KS	1.0	1.0	True
+triglyseridit_plasmasta_paastotilassa_fp-trigly___mmol_l-3b11a7	3025839|mol/l|1000	3025839	mmol/L	mol/l		1000.0	0.0	1.0	False	False	1.1487699999999998	0.00117	False	FAIL		0.0	0.0	False
+glomerulussuodosnopeus_estimoitu_pt-gfre___ml_min_173m2-6aa307	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.27538028037383183	True	False	12.0	48.0	True	PASS	KS			True
+glomerulussuodosnopeus_estimoitu_pt-gfre___ml_min_173m2-6aa307	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	90.66666666666667	0.8000000000000005	False	FAIL				False
 p-gluk-vt__1-629c46	3013826|pmol/l|1e-09	3013826	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	6599999991.799999	3599999999.999997	False	FAIL		0.0	0.0	False
 p-gluk-vt__1-629c46	3013826|nmol/l|1e-06	3013826	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	6599991.8	3599999.999999997	False	FAIL		0.0	0.0	False
 p-gluk-vt__1-629c46	3013826|umol/l|0.001	3013826	mmol/L	umol/l		0.001	0.0	1.0	False	False	6591.799999999999	3599.9999999999973	False	FAIL		0.0	0.0	False
 p-gluk-vt__1-629c46	3013826|mmol/l|1	3013826	mmol/L	mmol/l		1.0	0.0	0.24198858496151576	True	False	1.5999999999999996	3.599999999999998	True	PASS	KS	1.0	1.0	True
 p-gluk-vt__1-629c46	3013826|mol/l|1000	3013826	mmol/L	mol/l		1000.0	0.0	0.9997039668442865	False	False	8.193399999999999	0.003599999999999999	False	FAIL		0.0	0.0	False
+e-mcv___-7319d1	3024731|fl|1	3024731	fL	fl		1.0	0.0	0.9981078524124882	False	False	77.8	9.0	False	FAIL		0.013986013986013986	0.013986013986013986	False
 vb-happamuusaste__1-289a83	3012544|ph|1	3012544	[pH]	ph	NA	1.0	0.0	0.06387089613679553	True	False	0.009999999999999787	0.1200000000000001	True	PASS	KS	1.0	1.0	True
 b-cd4__e9_l-4a3688	3028167|e6/l|1	3028167	10*6/L	e6/l		1.0	0.0	0.9972901066875708	False	False	539.59	879.0	True	PASS	MAD	0.0	0.0	False
 b-cd4__e9_l-4a3688	3028167|e9/l|1000	3028167	10*6/L	e9/l		1000.0	0.0	0.128455340134339	True	False	0.13000000000000006	0.8789999999999998	True	PASS	KS	1.0	1.0	True
 b-cd8__e9_l-20b4b4	3001405|e6/l|1	3001405	10*6/L	e6/l		1.0	0.0	0.9966549838875537	False	False	443.64	702.0	True	PASS	MAD	0.0	0.0	False
 b-cd8__e9_l-20b4b4	3001405|e9/l|1000	3001405	10*6/L	e9/l		1000.0	0.0	0.10588870500613706	True	False	0.08400000000000002	0.7020000000000001	True	PASS	KS	1.0	1.0	True
+kolesteroli_highdensitylipoproteiinit_lipidit__mmol_l-484aff	3023602|pmol/l|1e-09	3023602	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	1399999998.6099997	839999999.9999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_lipidit__mmol_l-484aff	3023602|nmol/l|1e-06	3023602	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	1399998.61	839999.9999999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_lipidit__mmol_l-484aff	3023602|umol/l|0.001	3023602	mmol/L	umol/l		0.001	0.0	1.0	False	False	1398.6099999999997	839.9999999999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_lipidit__mmol_l-484aff	3023602|mmol/l|1	3023602	mmol/L	mmol/l		1.0	0.0	0.02459052387495697	False	True	0.009999999999999787	0.8399999999999994	True	PASS	T	1.0	1.0	True
+kolesteroli_highdensitylipoproteiinit_lipidit__mmol_l-484aff	3023602|mol/l|1000	3023602	mmol/L	mol/l		1000.0	0.0	1.0	False	False	1.3886	0.0008399999999999996	False	FAIL		0.0	0.0	False
 s-b12-vitamiini_transkobalamiiniii_eensitoutunut__NA-7c3d2d	43054903|pmol/l|1	43054903	pmol/L	pmol/l		1.0	0.0	0.19195592699674746	True	False	12.0	72.0	True	PASS	KS	1.0	1.0	True
 s-b12-vitamiini_transkobalamiiniii_eensitoutunut__NA-7c3d2d	43054903|nmol/l|1000	43054903	pmol/L	nmol/l		1000.0	0.0	1.0	False	False	107.904	0.07200000000000002	False	FAIL		0.0	0.0	False
 s-b12-vitamiini_transkobalamiiniii_eensitoutunut__NA-7c3d2d	43054903|mmol/l|1e+09	43054903	pmol/L	mmol/l		1000000000.0	0.0	1.0	False	False	107.999999904	7.200000000000001e-08	False	FAIL		0.0	0.0	False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipidit__mmol_l-2c7aee	3001308|pmol/l|1e-09	3001308	mmol/L	pmol/l		1e-09	0.0	0.999945	False	False	2599999996.9	2100000000.0000007	False	FAIL				False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipidit__mmol_l-2c7aee	3001308|nmol/l|1e-06	3001308	mmol/L	nmol/l		1e-06	0.0	0.999945	False	False	2599996.9	2100000.0	False	FAIL				False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipidit__mmol_l-2c7aee	3001308|umol/l|0.001	3001308	mmol/L	umol/l		0.001	0.0	0.999945	False	False	2596.9	2100.000000000001	False	FAIL				False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipidit__mmol_l-2c7aee	3001308|mmol/l|1	3001308	mmol/L	mmol/l		1.0	0.0	0.214079046064563	True	False	0.5	2.1000000000000005	True	PASS	KS			True
+kolesteroli_lowdensitylipoproteiinit_ldl__lipidit__mmol_l-2c7aee	3001308|mol/l|1000	3001308	mmol/L	mol/l		1000.0	0.0	1.0	False	False	3.0974	0.0021000000000000003	False	FAIL				False
 s-gt-cdt__NA-9e479d	3003031|mmol/mol|0.0914913+2.15005	3003031	%	mmol/mol		0.09149130833	2.150045746	0.9009281202496389	False	False	10.505000003446774	9.836999999538644	False	FAIL				False
 s-gt-cdt__NA-9e479d	3003031|%|1	3003031	%	%		1.0	0.0	0.8665664812786189	False	False	1.9	0.9000000000000001	False	FAIL				False
 s-gt-cdt__NA-9e479d	3003031|ratio|100	3003031	%	ratio		100.0	0.0	1.0	False	False	3.385	0.008999999999999998	False	FAIL				False
+glomerulussuodosnopeus_estimoitu_6354pt-gfre___ml_min_173m2-dce744	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.2666091190765492	True	False	10.0	48.0	True	PASS	KS			True
+glomerulussuodosnopeus_estimoitu_6354pt-gfre___ml_min_173m2-dce744	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	0.9998900000000001	False	False	88.66666666666667	0.8000000000000005	False	FAIL				False
 c-reaktiivinenproteiini__1-4165c7	3020460|ug/l|0.001	3020460	mg/L	ug/l		0.001	0.0	0.99924	False	False	19976.0	50700.0	True	PASS	MAD			False
 c-reaktiivinenproteiini__1-4165c7	3020460|mg/l|1	3020460	mg/L	mg/l		1.0	0.0	0.1783604918032787	True	False	4.0	50.699999999999996	True	PASS	KS			True
 c-reaktiivinenproteiini__1-4165c7	3020460|g/l|1000	3020460	mg/L	g/l	mg/ml	1000.0	0.0	1.0	False	False	23.98	0.05070000000000001	False	FAIL				False
+u-osmoest__e6_l-23b48e	3026782|mosm/kgh2o|1	3026782	mmol/kg	mosm/kgh2o		1.0	0.0	0.16517793899422922	True	False	70.0	429.0	True	PASS	KS	1.0	1.0	True
 s-tsh-abr__mu_l-817ddd	3017044|mu/l|0.001	3017044	[iU]/L	mu/l		0.001	0.0	0.9986083191588062	False	False	3398.5	4500.000000000001	True	PASS	MAD			False
 s-tsh-abr__mu_l-817ddd	3017044|iu/l|1	3017044	[iU]/L	iu/l	miu/ml|u/l	1.0	0.0	0.4469090947482428	False	False	1.9	4.5	True	PASS	MAD			True
 s-tsh-abr__mu_l-817ddd	3017044|iu/ml|1000	3017044	[iU]/L	iu/ml	u/ml	1000.0	0.0	0.9979897943404978	False	False	1.4966	0.0045	False	FAIL				False
+s-chpnabg__eiu-0f35c9	3012741|titre|1	3012741	1	titre		1.0	0.0	0.249447337324943	True	True	17.0	96.0	True	PASS	KS			True
 p-transferriinireseptori__NA-1f643f	3015399|ug/l|0.001	3015399	mg/L	ug/l		0.001	0.0	1.0	False	False	2796.5999999999995	3899.9999999999986	True	PASS	MAD	0.0	0.0	False
 p-transferriinireseptori__NA-1f643f	3015399|mg/l|1	3015399	mg/L	mg/l		1.0	0.0	0.2701052597402598	True	False	0.6000000000000001	3.8999999999999995	True	PASS	KS	1.0	1.0	True
 p-transferriinireseptori__NA-1f643f	3015399|g/l|1000	3015399	mg/L	g/l	mg/ml	1000.0	0.0	1.0	False	False	3.3971999999999998	0.0038999999999999985	False	FAIL		0.0	0.0	False
+s-prostataspesifinenantigeeni_vapaa_kokonais-suhde___-883bb3	3001784|mmol/mol|0.0914913+2.15005	3001784	%	mmol/mol		0.09149130833	2.150045746	0.9286079930191972	False	False	164.1699999875824	226.25099998938884	True	PASS	MAD	0.0	0.0	False
+s-prostataspesifinenantigeeni_vapaa_kokonais-suhde___-883bb3	3001784|%|1	3001784	%	%		1.0	0.0	0.06133902559627691	True	False	1.0	20.700000000000003	True	PASS	KS	1.0	1.0	True
+s-prostataspesifinenantigeeni_vapaa_kokonais-suhde___-883bb3	3001784|ratio|100	3001784	%	ratio		100.0	0.0	1.0	False	False	19.81	0.20700000000000002	False	FAIL		0.0	0.0	False
+prostataspesifinenantigeeni_vapaanosuus_vainlaboratorionk_yt_ss_____-ff645d	3001784|mmol/mol|0.0914913+2.15005	3001784	%	mmol/mol		0.09149130833	2.150045746	0.9376465384615386	False	False	163.1699999875824	226.25099998938884	True	PASS	MAD			False
+prostataspesifinenantigeeni_vapaanosuus_vainlaboratorionk_yt_ss_____-ff645d	3001784|%|1	3001784	%	%		1.0	0.0	0.1052701923076923	True	False	2.0	20.700000000000003	True	PASS	KS			True
+prostataspesifinenantigeeni_vapaanosuus_vainlaboratorionk_yt_ss_____-ff645d	3001784|ratio|100	3001784	%	ratio		100.0	0.0	1.0	False	False	20.81	0.20700000000000002	False	FAIL				False
 b-t-cd4__e6_l-88a097	3028167|e6/l|1	3028167	10*6/L	e6/l		1.0	0.0	0.03269691503379657	False	True	8.0	879.0	True	PASS	T	1.0	1.0	True
 b-t-cd4__e6_l-88a097	3028167|e9/l|1000	3028167	10*6/L	e9/l		1000.0	0.0	0.9986353445754946	False	False	547.46	0.8789999999999998	False	FAIL		0.0	0.0	False
+pt-glomerulussuodosnopeus_estimoitu_ckd-ep__ml_min_173m2-ce3c8f	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.23334086751849364	True	False	9.0	48.0	True	PASS	KS			True
+pt-glomerulussuodosnopeus_estimoitu_ckd-ep__ml_min_173m2-ce3c8f	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	87.66666666666667	0.8000000000000005	False	FAIL				False
 p-k-vt__1-f7b74e	3023103|pmol/l|1e-09	3023103	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	3999999996.0999994	899999999.9999986	False	FAIL		0.0	0.0	False
 p-k-vt__1-f7b74e	3023103|nmol/l|1e-06	3023103	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	3999996.1	899999.9999999986	False	FAIL		0.0	0.0	False
 p-k-vt__1-f7b74e	3023103|umol/l|0.001	3023103	mmol/L	umol/l		0.001	0.0	1.0	False	False	3996.1	900.0	False	FAIL		0.0	0.0	False
@@ -62,17 +137,49 @@ p-k-vt__1-f7b74e	3023103|mmol/l|1	3023103	mmol/L	mmol/l		1.0	0.0	0.0622752897068
 p-k-vt__1-f7b74e	3023103|mol/l|1000	3023103	mmol/L	mol/l		1000.0	0.0	1.0	False	False	3.896	0.0008999999999999998	False	FAIL		0.0	0.0	False
 b-erytbl__u_100l-86326c	3021589|e6/l|1	3021589	10*6/L	e6/l		1.0	0.0	0.6924016986959507	False	False	1.0	0.0	False	FAIL				False
 b-erytbl__u_100l-86326c	3021589|e9/l|1000	3021589	10*6/L	e9/l		1000.0	0.0	0.7307116986959507	False	False	1.0	0.0	False	FAIL				False
+pt-glomerulussuodosnopeus_estimoitu_kystatiinic-kaava__ml_min_173m2-a2182b	46236952|ml/min/173m2|1	46236952	mL/min	ml/min/173m2		1.0	0.0	0.3314079699847564	False	False	24.0	63.0	True	PASS	MAD			True
+pt-glomerulussuodosnopeus_estimoitu_kystatiinic-kaava__ml_min_173m2-a2182b	46236952|ml/s/173m2|60	46236952	mL/min	ml/s/173m2		60.0	0.0	0.9999796586725249	False	False	31.066666666666666	1.0499999999999998	False	FAIL				False
+b-hba1c__mmol-d101da	3004410|mmol/mol|0.0914913+2.15005	3004410	%	mmol/mol		0.09149130833	2.150045746	0.1022557516580693	True	True	0.9967000056561517	15.083399999292617	True	PASS	KS	1.0	1.0	True
+b-hba1c__mmol-d101da	3004410|%|1	3004410	%	%		1.0	0.0	0.9996	False	False	35.19	1.3800000000000026	False	FAIL		0.0	0.0	False
+b-hba1c__mmol-d101da	3004410|ratio|100	3004410	%	ratio		100.0	0.0	1.0	False	False	40.9419	0.01380000000000002	False	FAIL		0.0	0.0	False
+p-krea__umol-861266	3020564|nmol/l|0.001	3020564	umol/L	nmol/l		0.001	0.0	1.0	False	False	75924.0	45000.0	False	FAIL		0.0	0.0	False
+p-krea__umol-861266	3020564|umol/l|1	3020564	umol/L	umol/l		1.0	0.0	0.05177121621621622	True	False	0.0	45.0	True	PASS	KS	1.0	0.0	True
+p-krea__umol-861266	3020564|mmol/l|1000	3020564	umol/L	mmol/l		1000.0	0.0	1.0	False	False	75.924	0.045	False	FAIL		0.0	0.0	False
+p-krea__umol-861266	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.14624675675675677	True	False	4.0	48.0	True	PASS	KS	1.0	0.0	False
+p-krea__umol-861266	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	74.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+b-hb__e9_l-6b420f	3000963|mg/l|0.001	3000963	g/L	mg/l		0.001	0.0	1.0	False	False	130868.0	39000.0	False	FAIL				False
+b-hb__e9_l-6b420f	3000963|g/l|1	3000963	g/L	g/l	mg/ml	1.0	0.0	0.05805874592833877	True	False	1.0	39.0	True	PASS	KS			True
 u-eryt__form-3274bb	3002582|e6/l|1	3002582	10*6/L	e6/l		1.0	0.0	0.6775227824267782	False	False	9.3	20.1	True	PASS	MAD			False
-u-eryt__form-3274bb	3002582|e9/l|1000	3002582	10*6/L	e9/l		1000.0	0.0	0.48695257322175733	False	False	0.009300000000000001	0.020100000000000003	True	PASS	MAD	0.0	0.0	False
+u-eryt__form-3274bb	3002582|e9/l|1000	3002582	10*6/L	e9/l		1000.0	0.0	0.48695257322175733	False	False	0.009300000000000001	0.020100000000000003	True	PASS	MAD	0.0		False
 u-eryt__form-3274bb	3048402|u/field|1	3048402	/[HPF]	u/field		1.0	0.0	0.06555041051473276	True	False	1.0	3.0	True	PASS	KS			True
+retikulosyytit__e9_l-7ba75a	3021584|mu/l|1e-06	3021584	10*3.[iU]/L	mu/l		1e-06	0.0	0.9159315987921836	False	False	781.0	1280.1	True	PASS	MAD	0.0	0.0	False
+retikulosyytit__e9_l-7ba75a	3021584|iu/l|0.001	3021584	10*3.[iU]/L	iu/l		0.001	0.0	0.9905484332888952	False	False	67.151	1.2800999999999996	False	FAIL		0.0	0.0	False
+retikulosyytit__e9_l-7ba75a	3021584|iu/ml|1	3021584	10*3.[iU]/L	iu/ml	kiu/l|u/ml	1.0	0.0	1.0	False	False	67.999151	0.0012800999999999997	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_lipiditosatutkimus__mmol_l-4b0ae7	3023602|pmol/l|1e-09	3023602	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	1399999998.6599998	839999999.9999993	False	FAIL				False
+kolesteroli_highdensitylipoproteiinit_lipiditosatutkimus__mmol_l-4b0ae7	3023602|nmol/l|1e-06	3023602	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	1399998.66	839999.9999999993	False	FAIL				False
+kolesteroli_highdensitylipoproteiinit_lipiditosatutkimus__mmol_l-4b0ae7	3023602|umol/l|0.001	3023602	mmol/L	umol/l		0.001	0.0	1.0	False	False	1398.6599999999999	839.9999999999993	False	FAIL				False
+kolesteroli_highdensitylipoproteiinit_lipiditosatutkimus__mmol_l-4b0ae7	3023602|mmol/l|1	3023602	mmol/L	mmol/l		1.0	0.0	0.08217947723440128	True	False	0.05999999999999983	0.8399999999999994	True	PASS	KS			True
+kolesteroli_highdensitylipoproteiinit_lipiditosatutkimus__mmol_l-4b0ae7	3023602|mol/l|1000	3023602	mmol/L	mol/l		1000.0	0.0	1.0	False	False	1.3386	0.0008399999999999996	False	FAIL				False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipiditosatutkimus__mmol_l-c28f62	3001308|pmol/l|1e-09	3001308	mmol/L	pmol/l		1e-09	0.0	0.999945	False	False	2599999997.1	2100000000.0000007	False	FAIL		0.0	0.0	False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipiditosatutkimus__mmol_l-c28f62	3001308|nmol/l|1e-06	3001308	mmol/L	nmol/l		1e-06	0.0	0.999945	False	False	2599997.1	2100000.0	False	FAIL		0.0	0.0	False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipiditosatutkimus__mmol_l-c28f62	3001308|umol/l|0.001	3001308	mmol/L	umol/l		0.001	0.0	0.999945	False	False	2597.1	2100.000000000001	False	FAIL		0.0	0.0	False
+kolesteroli_lowdensitylipoproteiinit_ldl__lipiditosatutkimus__mmol_l-c28f62	3001308|mmol/l|1	3001308	mmol/L	mmol/l		1.0	0.0	0.14270217299578059	True	False	0.2999999999999998	2.1000000000000005	True	PASS	KS	1.0	1.0	True
+kolesteroli_lowdensitylipoproteiinit_ldl__lipiditosatutkimus__mmol_l-c28f62	3001308|mol/l|1000	3001308	mmol/L	mol/l		1000.0	0.0	1.0	False	False	2.8973999999999998	0.0021000000000000003	False	FAIL		0.0	0.0	False
+glomerulussuodosnopeus_estimoitu_kreatiniini-kystatiinic-kaava__ml_min_173m2-5812f0	46236952|ml/min/173m2|1	46236952	mL/min	ml/min/173m2		1.0	0.0	0.32193398549273683	False	False	21.0	63.0	True	PASS	MAD			True
+glomerulussuodosnopeus_estimoitu_kreatiniini-kystatiinic-kaava__ml_min_173m2-5812f0	46236952|ml/s/173m2|60	46236952	mL/min	ml/s/173m2		60.0	0.0	0.9998372693801998	False	False	34.06666666666667	1.0499999999999998	False	FAIL				False
+kolesteroli_highdensitylipoproteiinit_plasmasta__mmol_l-e900ed	3023602|pmol/l|1e-09	3023602	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	1399999998.4999998	839999999.9999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_plasmasta__mmol_l-e900ed	3023602|nmol/l|1e-06	3023602	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	1399998.5	839999.9999999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_plasmasta__mmol_l-e900ed	3023602|umol/l|0.001	3023602	mmol/L	umol/l		0.001	0.0	1.0	False	False	1398.4999999999998	839.9999999999993	False	FAIL		0.0	0.0	False
+kolesteroli_highdensitylipoproteiinit_plasmasta__mmol_l-e900ed	3023602|mmol/l|1	3023602	mmol/L	mmol/l		1.0	0.0	0.12067330241187385	True	False	0.10000000000000009	0.8399999999999994	True	PASS	KS	1.0	1.0	True
+kolesteroli_highdensitylipoproteiinit_plasmasta__mmol_l-e900ed	3023602|mol/l|1000	3023602	mmol/L	mol/l		1000.0	0.0	1.0	False	False	1.4986	0.0008399999999999996	False	FAIL		0.0	0.0	False
 ab-ph__form-eba8ae	3019977|ph|1	3019977	[pH]	ph	NA	1.0	0.0	0.1578921641791045	True	False	0.009999999999999787	0.1200000000000001	True	PASS	KS	1.0	1.0	True
 p-psa-suh__form-6887ad	3001784|mmol/mol|0.0914913+2.15005	3001784	%	mmol/mol		0.09149130833	2.150045746	0.9423076547842402	False	False	164.1699999875824	226.25099998938884	True	PASS	MAD	0.0	0.0	False
 p-psa-suh__form-6887ad	3001784|%|1	3001784	%	%		1.0	0.0	0.05548353658536587	True	True	1.0	20.700000000000003	True	PASS	KS			True
 p-psa-suh__form-6887ad	3001784|ratio|100	3001784	%	ratio		100.0	0.0	0.99812382739212	False	False	19.81	0.20700000000000002	False	FAIL		0.0	0.0	False
-p-psa-suh__form-6887ad	3013603|ng/l|0.001	3013603	ug/L	ng/l		0.001	0.0	0.980215	False	False	1560.0	3480.0	True	PASS	MAD	0.0	0.0	False
+p-psa-suh__form-6887ad	3013603|ng/l|0.001	3013603	ug/L	ng/l		0.001	0.0	0.980215	False	False	1560.0	3480.0	True	PASS	MAD	0.0		False
 p-psa-suh__form-6887ad	3013603|ug/l|1	3013603	ug/L	ug/l	ng/ml	1.0	0.0	0.8509715478424016	False	False	18.42	3.4800000000000004	False	FAIL				False
-p-psa-suh__form-6887ad	3013603|mg/l|1000	3013603	ug/L	mg/l		1000.0	0.0	0.9978188273921201	False	False	19.99842	0.00348	False	FAIL		0.0	0.0	False
-p-psa-suh__form-6887ad	3013603|g/l|1e+06	3013603	ug/L	g/l		1000000.0	0.0	1.0	False	False	19.99999842	3.4800000000000006e-06	False	FAIL		0.0	0.0	False
+p-psa-suh__form-6887ad	3013603|mg/l|1000	3013603	ug/L	mg/l		1000.0	0.0	0.9978188273921201	False	False	19.99842	0.00348	False	FAIL		0.0		False
+p-psa-suh__form-6887ad	3013603|g/l|1e+06	3013603	ug/L	g/l		1000000.0	0.0	1.0	False	False	19.99999842	3.4800000000000006e-06	False	FAIL		0.0		False
 val__b-hkr__osuus__ratio-301277	3009542|%|1	3009542	%	%	ml/dl|vol%	1.0	0.0	0.9871500000000001	False	False	38.6	12.0	False	FAIL		3.659958485613749e-05	3.659958485613749e-05	False
 val__b-hkr__osuus__ratio-301277	3009542|ratio|100	3009542	%	ratio		100.0	0.0	0.02639000000000001	True	False	0.010000000000000009	0.11999999999999994	True	PASS	KS	0.9999634004151439	0.9999634004151439	True
 val__u-ph__form__ph-cfe7d1	3015736|ph|1	3015736	[pH]	ph	NA	1.0	0.0	0.0887738200655519	True	False	0.5	1.5	True	PASS	KS	1.0	1.0	True
@@ -110,9 +217,9 @@ val__b-hba1c_tk__NA__mmol_mol-3bb195	3004410|ratio|100	3004410	%	ratio		100.0	0.
 val__b-erytrosyyttientilavuusosuus__osuus___-3b203f	3009542|%|1	3009542	%	%	ml/dl|vol%	1.0	0.0	0.3029810117070084	False	False	3.0	12.0	True	PASS	MAD	1.0	1.0	True
 val__b-erytrosyyttientilavuusosuus__osuus___-3b203f	3009542|ratio|100	3009542	%	ratio		100.0	0.0	1.0	False	False	41.61	0.11999999999999994	False	FAIL		0.0	0.0	False
 val__du-prot__g__g_24h-c3dcee	3017817|mg|0.001	3017817	g	mg		0.001	0.0	0.9961784610995285	False	False	650.2	1608.0	True	PASS	MAD	0.0	0.0	False
-val__du-prot__g__g_24h-c3dcee	3017817|g|1	3017817	g	g		1.0	0.0	0.08560510275066185	True	True	0.14900000000000002	1.608	True	PASS	KS	0.9826589595375722	0.0	False
-val__du-prot__g__g_24h-c3dcee	3020876|mg/24h|0.001	3020876	g/(24.h)	mg/24h		0.001	0.0	0.9994977398292315	False	False	505.2	1248.0	True	PASS	MAD	0.0	0.0	False
-val__du-prot__g__g_24h-c3dcee	3020876|g/24h|1	3020876	g/(24.h)	g/24h		1.0	0.0	0.13037065304110584	True	False	0.29400000000000004	1.2480000000000002	True	PASS	KS	1.0	0.017341040462427744	False
+val__du-prot__g__g_24h-c3dcee	3017817|g|1	3017817	g	g		1.0	0.0	0.08560510275066185	True	True	0.14900000000000002	1.608	True	PASS	KS	0.9826589595375722	0.9826589595375722	True
+val__du-prot__g__g_24h-c3dcee	3020876|mg/24h|0.001	3020876	g/(24.h)	mg/24h		0.001	0.0	0.9994977398292315	False	False	505.2	1248.0	True	PASS	MAD	0.0		False
+val__du-prot__g__g_24h-c3dcee	3020876|g/24h|1	3020876	g/(24.h)	g/24h		1.0	0.0	0.13037065304110584	True	False	0.29400000000000004	1.2480000000000002	True	PASS	KS	1.0		False
 val__b-ghb-a1c_tk__NA___-517a47	3004410|mmol/mol|0.0914913+2.15005	3004410	%	mmol/mol		0.09149130833	2.150045746	0.9887445166163142	False	False	33.00329999434385	15.083399999292617	False	FAIL				False
 val__b-ghb-a1c_tk__NA___-517a47	3004410|%|1	3004410	%	%		1.0	0.0	0.3850420241691843	False	False	1.1899999999999995	1.3800000000000026	True	PASS	MAD			True
 val__b-ghb-a1c_tk__NA___-517a47	3004410|ratio|100	3004410	%	ratio		100.0	0.0	0.9996223564954683	False	False	6.9419	0.01380000000000002	False	FAIL				False
@@ -128,7 +235,7 @@ val__b-pvk_tkd_hkr__osuus__ratio-5bdd7c	3009542|ratio|100	3009542	%	ratio		100.0
 val__cb-crp__NA__mg_l-cdd689	3051387|ug/l|0.001	3051387	mg/L	ug/l		0.001	0.0	1.0	False	False	18977.0	39000.0	True	PASS	MAD			False
 val__cb-crp__NA__mg_l-cdd689	3051387|mg/l|1	3051387	mg/L	mg/l		1.0	0.0	0.09562623636489395	True	False	4.0	39.0	True	PASS	KS			True
 val__cb-crp__NA__mg_l-cdd689	3051387|g/l|1000	3051387	mg/L	g/l	mg/ml	1000.0	0.0	1.0	False	False	22.981	0.039	False	FAIL				False
-val__u-suhti__g_ml__kg_l-ed8bc7	3019150|NA|1	3019150	1	NA	kg/l	1.0	0.0	0.12356026588845659	True	False	0.0030000000000001137	0.01200000000000001	True	PASS	KS	1.0	1.0	True
+val__u-suhti__g_ml__kg_l-ed8bc7	3019150|kg/l|1	3019150	1	kg/l	NA	1.0	0.0	0.12356026588845659	True	False	0.0030000000000001137	0.01200000000000001	True	PASS	KS	1.0	1.0	True
 val__du-na__mmol__mmol_24h-ffa6c9	3003181|pmol/l|1e-09	3003181	mmol/L	pmol/l		1e-09	0.0	1.0	False	False	56999999848.0	75000000000.0	True	PASS	MAD	0.0	0.0	False
 val__du-na__mmol__mmol_24h-ffa6c9	3003181|nmol/l|1e-06	3003181	mmol/L	nmol/l		1e-06	0.0	1.0	False	False	56999848.0	75000000.0	True	PASS	MAD	0.0	0.0	False
 val__du-na__mmol__mmol_24h-ffa6c9	3003181|umol/l|0.001	3003181	mmol/L	umol/l		0.001	0.0	1.0	False	False	56848.0	75000.0	True	PASS	MAD	0.0	0.0	False
@@ -164,7 +271,7 @@ val__b-ketoaineet__NA__mmol_l-5b16b9	3008116|umol/l|0.001	3008116	mmol/L	umol/l	
 val__b-ketoaineet__NA__mmol_l-5b16b9	3008116|mmol/l|1	3008116	mmol/L	mmol/l		1.0	0.0	0.13335201793721968	False	True	0.0	0.30000000000000004	True	PASS	T			True
 val__b-ketoaineet__NA__mmol_l-5b16b9	3008116|mol/l|1000	3008116	mmol/L	mol/l		1000.0	0.0	0.9375	False	False	0.1998	0.00030000000000000003	False	FAIL				False
 val__p-krea__mmol_l__umol_l-0706e4	3020564|nmol/l|0.001	3020564	umol/L	nmol/l		0.001	0.0	1.0	False	False	75919.0	45000.0	False	FAIL		0.0	0.0	False
-val__p-krea__mmol_l__umol_l-0706e4	3020564|umol/l|1	3020564	umol/L	umol/l		1.0	0.0	0.2802349999999999	False	False	5.0	45.0	True	PASS	MAD	1.0	0.0	False
+val__p-krea__mmol_l__umol_l-0706e4	3020564|umol/l|1	3020564	umol/L	umol/l		1.0	0.0	0.2802349999999999	False	False	5.0	45.0	True	PASS	MAD	1.0	1.0	True
 val__p-krea__mmol_l__umol_l-0706e4	3020564|mmol/l|1000	3020564	umol/L	mmol/l		1000.0	0.0	1.0	False	False	80.924	0.045	False	FAIL		0.0	0.0	False
-val__p-krea__mmol_l__umol_l-0706e4	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.2683199999999999	False	True	1.0	48.0	True	PASS	T	1.0	0.0	True
-val__p-krea__mmol_l__umol_l-0706e4	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	79.66666666666667	0.8000000000000005	False	FAIL		0.0	0.0	False
+val__p-krea__mmol_l__umol_l-0706e4	40764999|ml/min/173m2|1	40764999	mL/min	ml/min/173m2		1.0	0.0	0.2683199999999999	False	True	1.0	48.0	True	PASS	T	1.0		False
+val__p-krea__mmol_l__umol_l-0706e4	40764999|ml/s/173m2|60	40764999	mL/min	ml/s/173m2		60.0	0.0	1.0	False	False	79.66666666666667	0.8000000000000005	False	FAIL		0.0		False
