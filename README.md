@@ -51,7 +51,7 @@ python3 scripts/primary/test_name_injection.py [parquet_file] [options]
 - `--prevalence-threshold FLOAT`: min dominant-unit prevalence (%) to classify a TEST_NAME as UNAMBIGUOUS (default: 98)
 - `--min-target-n INT`: minimum reference records a unit must have; tests below this are classified NO_DATA (default: 30)
 - `--min-subjects INT`: minimum people behind every group that is analysed or published: a TEST_NAME's no-unit rows, a reference unit, each side of a split, each listed unit (default: 5; see [What is published](#what-is-published-minimum-n))
-- `--dump-dir PATH`: cache directory for the per-test value arrays (`.npz`, values with a person key each; default: `/mnt/disks/data/kanta/inject/tmp/`)
+- `--dump-dir PATH`: cache directory for the per-test value arrays (`.npz`, values with a person key each; default: `/mnt/disks/data/kanta/inject/tmp/`; each input parquet gets its own subfolder `<stem>_<hash>`, the hash taken from its path, size and mtime, so a new engine run never reuses old arrays)
 - `--omop-unit-table PATH`: cache path for the OMOP unit table; built automatically on first run (default: `omop_unit_table.tsv`)
 - `--force`: recompute every test's result instead of reusing the cached ones (see below)
 - `--plots`: also draw the private diagnostic PNGs into `--dump-dir` (comparison, bimodal and split figures; drawn from the raw values, never released, not used by the website). Off by default: they are slow
@@ -66,7 +66,7 @@ python3 scripts/primary/test_name_injection.py [parquet_file] [options]
 
 `plot_name_level.tsv`, `test_names_exploration_scatter.png`, and `summary_table.md` are always recomputed from the filtered data.
 
-Per-test arrays are always cached in `--dump-dir` (`cand_{test}.npz`, `targ_{test}[_{unit}].npz`: the values and a person key per value, `cityHash64(FINNGENID)`) and reused across runs. The older value-only `.npy` caches are not read: they cannot count people.
+Per-test arrays are always cached in `--dump-dir` (`cand_{test}.npz`, `targ_{test}[_{unit}].npz`: the values and a person key per value, `cityHash64(FINNGENID)`) and reused across runs on the same input (its own subfolder of `--dump-dir`). The older value-only `.npy` caches are not read: they cannot count people.
 
 Each test's result (its result rows and its plot-data entry) is cached in `<dump-dir>/results/<pass>_<test>.json` together with the key it was computed with: `CACHE_VERSION` (a constant in `test_name_injection.py`, bumped whenever the engine, the release rules or the result columns change), the release thresholds, the arguments and summary decisions that shape that test's result (unit list, `--min-subjects`, `--min-target-n`, `--dip-threshold`, `--split-threshold`), and size + modification time of its `.npz` arrays. A rerun reuses a result only when its saved key equals the current one, so changing an argument or re-querying a test's values recomputes it; the log ends each pass with `Result cache: N reused, M computed`. `--force` recomputes everything; `--plots` does too (the figures are drawn while computing). Only tests that ran to the end are cached. For a release, a run with `--force` guarantees nothing comes from older code.
 

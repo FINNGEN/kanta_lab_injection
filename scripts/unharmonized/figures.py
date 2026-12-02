@@ -89,7 +89,7 @@ def draw(row, plot, path):
     fix = (f": {row['SOURCE_UNIT']} → {row['FIX_UNIT']} ({_conv(row.get('CONVERSION_FACTOR'), row.get('CONVERSION_SHIFT'))})"
            if row["RESULT"] == "Suggest fix" else
            f" ({row['TEST_NAME']}, {row['SOURCE_UNIT']}) → {row['OMOP_ID']}"
-           if row["RESULT"] == "Unit is right: approve the Usagi row" else "")
+           if row["RESULT"] == "Unit is right: no unit fix" else "")
     fig.suptitle(f"{row['TEST_NAME']} · {row['SOURCE_UNIT']} — {row['RESULT']}{fix}", fontsize=10, color=INK,
                  x=0.01, ha="left")
 

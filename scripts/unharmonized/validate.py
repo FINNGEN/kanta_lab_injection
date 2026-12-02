@@ -9,7 +9,7 @@ cleaned-post-inj::MEASUREMENT_UNIT.
 
 Every rule applied in the run is checked with suggest.py's own decision engine, as if the rule did
 not exist: the rows are evaluated like a failed group with the unit they had before the rule, the
-concept is resolved from (test, that unit) and Usagi alone (not from the concept the rows got after
+concept is resolved from (test, that unit) and the harmonisation table alone (not from the concept the rows got after
 the rule), and the harmonized rows compared against never include rows a rule changed. The rule is
 
   Confirmed        the engine suggests the rule's unit, or a unit with the same conversion (same scale;
@@ -18,9 +18,9 @@ the rule), and the harmonized rows compared against never include rows a rule ch
   Disagrees        the engine suggests a unit with another conversion, or says the unit before the rule
                    was already right
   No effect        none of the rule's rows harmonize after the fix: the (test, unit) it produces is
-                   missing or unchecked in Usagi, or has no conversion. Takes precedence over the
+                   missing or not approved in the table, or has no conversion. Takes precedence over the
                    verdicts above (the scale may be right, but the rule changes nothing); the reason
-                   gives the Usagi status, and the engine's unit when that one is approved in Usagi
+                   gives the table's status, and the engine's unit when that one is approved in the table
   Not confirmed    the evidence picks no unit: values and ranges disagree, a split, or no unit fits
   Cannot check     not decidable (no concept, too few harmonized rows, no conversion into the
                    concept's unit), or the rule's rows come from fewer than --min-cell people
@@ -67,8 +67,8 @@ def _verdict(sg, out, crow, post, fix):
     if res in [sg.RESULTS[k] for k in sg.NOT_DECIDABLE]:
         why = res.split(": ", 1)[-1]          # "Not decidable: too few harmonized rows" → the why
         return "Cannot check", "", "", "", f"The engine cannot decide these rows: {why}."
-    if res in (sg.RESULTS["suggest"], sg.RESULTS["usagi"]) and picked is not None:
-        engine_fix = post if res == sg.RESULTS["usagi"] else picked["UNIT"]
+    if res in (sg.RESULTS["suggest"], sg.RESULTS["approve"]) and picked is not None:
+        engine_fix = post if res == sg.RESULTS["approve"] else picked["UNIT"]
         # the rule's unit among the candidates, preferably of the picked concept
         rule_c = (next((c for c in crow if fix in _units(c) and c["OMOP_ID"] == picked["OMOP_ID"]), None)
                   or next((c for c in crow if fix in _units(c)), None))
@@ -77,14 +77,14 @@ def _verdict(sg, out, crow, post, fix):
         if rule_c is not None and rule_c["CAND_ID"] == picked["CAND_ID"]:
             same = "" if sg.unit_label(engine_fix) == sg.unit_label(fix) else \
                 f" ({sg.unit_label(engine_fix)} and {sg.unit_label(fix)} are the same scale)"
-            if res == sg.RESULTS["usagi"]:
+            if res == sg.RESULTS["approve"]:
                 txt = (f"Not knowing the rule, the engine finds the unit {sg.unit_label(post)} already right ({into}); "
                        f"the rule's {sg.unit_label(fix)} has the same factor.")
             else:
                 txt = f"Not knowing the rule, the engine suggests {sg.unit_label(engine_fix)} ({into}), as the rule{same}."
             return "Confirmed", engine_fix, into, rule_cf, txt
         rule_txt = rule_cf if rule_c is not None else "not a unit that converts into the concept's unit"
-        what = ("finds the unit before the rule already right" if res == sg.RESULTS["usagi"]
+        what = ("finds the unit before the rule already right" if res == sg.RESULTS["approve"]
                 else f"suggests {sg.unit_label(engine_fix)}")
         return ("Disagrees", engine_fix, into, rule_cf,
                 f"Not knowing the rule, the engine {what} ({into}), but the rule sets {sg.unit_label(fix)} ({rule_txt}).")
@@ -100,7 +100,7 @@ def _rule_status(rules, test, post, fix):
     return "In the table"
 
 
-def run(sg, data, usagi, rules, args, cache_targets):
+def run(sg, data, table, rules, args, cache_targets):
     """Validate every rule applied in the run. Returns (validated rows, candidate rows, plots,
     figure rows) for suggest.py to write."""
     mc = args.min_cell
@@ -114,7 +114,7 @@ def run(sg, data, usagi, rules, args, cache_targets):
 
     # concepts resolved blind (from the unit before the rule), harmonized side fetched in one batch
     big = groups[groups["P"] >= mc]
-    res = [sg.resolve_concepts(t, p, "NA", usagi) for t, p in zip(big["TEST"], big["POST_UNIT"])]
+    res = [sg.resolve_concepts(t, p, "NA", table) for t, p in zip(big["TEST"], big["POST_UNIT"])]
     data.prefetch_counts({o for _, cs, _ in res for o in cs})
     data.prefetch({o for _, cs, _ in res for o in cs if data.target_usable(o)})
 
@@ -153,21 +153,23 @@ def run(sg, data, usagi, rules, args, cache_targets):
         st = sg.GroupStatus(label, n)
         out, crow, plot = sg.evaluate_group(
             {"TEST": test, "UNIT": post, "N": n, "OMOP_RAW": "NA", "P": p, "LIST": "decidable"},
-            data, usagi, rules, args, cache_targets, status=st,
+            data, table, rules, args, cache_targets, status=st,
             rows=data.ruled_rows(test, post, fix), ctx=data.ruled_context(test, post, fix))
         st.clear()
         verdict, e_fix, e_cf, r_cf, txt = _verdict(sg, out, crow, post, fix)
         if not ok.any():
             # the rule fires but changes nothing: none of its rows harmonize with the unit it produces
             verdict = "No effect"
-            status, pair_omop = usagi.pair.get((test, fix), ("MISSING", "NA"))
+            status, pair_omop = table.pair.get((test, fix), ("MISSING", "NA"))
             pair = f"({test}, {sg.unit_label(fix)})"
-            why = {"MISSING": f"{pair} is not in Usagi",
-                   "UNCHECKED": f"{pair} is unchecked in Usagi"}.get(
-                status, f"{pair} is {status.lower()} in Usagi (→ {pair_omop}), but its rows still do not convert")
+            why = {"MISSING": f"{pair} is not in the harmonisation table",
+                   "APPROVED": f"{pair} is approved in the table (→ {pair_omop}), but its rows still do not convert"}.get(
+                status, f"{pair} is {status} in the harmonisation table (→ {pair_omop})")
+            if table.reason.get((test, fix)):
+                why += f": {table.reason[(test, fix)]}"
             hint = ""
-            if e_fix and sg.unit_label(e_fix) != sg.unit_label(fix) and (test, e_fix) in usagi.approved_pairs:
-                hint = (f" ({test}, {sg.unit_label(e_fix)}) is approved in Usagi: a rule "
+            if e_fix and sg.unit_label(e_fix) != sg.unit_label(fix) and (test, e_fix) in table.approved_pairs:
+                hint = (f" ({test}, {sg.unit_label(e_fix)}) is approved in the table: a rule "
                         f"{sg.unit_label(post)} → {sg.unit_label(e_fix)} would let them harmonize.")
             txt = f"None of the rule's rows harmonize after the fix: {why}.{hint} {txt}"
         omop = str(out.get("OMOP_ID", ""))

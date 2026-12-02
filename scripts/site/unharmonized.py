@@ -76,16 +76,19 @@ STYLE = """
     .mock { background: #fff3cd; border: 1px solid #ffe69c; border-radius: 4px; padding: .4rem .7rem; margin-bottom: 1rem; }
   </style>"""
 
-USAGI_RESULT = "Unit is right: approve the Usagi row"
+USAGI_RESULT = "Unit is right: no unit fix"
 
 RESULT_CLASS = {
     "Suggest fix": "res-suggest",
-    "Unit is right: approve the Usagi row": "res-usagi",
+    "Unit is right: no unit fix": "res-usagi",
     "Review: values and ranges disagree": "res-review",
     "Review: needs a split": "res-review",
     "No unit fits": "res-none",
-    "Not decidable: test not in Usagi": "res-none",
-    "Not decidable: test only unchecked in Usagi": "res-none",
+    "Not decidable: ignored in the harmonisation table": "res-none",
+    "Not decidable: not approved in the harmonisation table": "res-none",
+    "Not decidable: error in the harmonisation table": "res-none",
+    "Not decidable: test not in the harmonisation table": "res-none",
+    "Not decidable: test has no approved row in the table": "res-none",
     "Not decidable: too few harmonized rows": "res-none",
     "Not decidable: no conversion into the concept's unit": "res-none",
 }
@@ -166,7 +169,7 @@ def issue_body(row, page_url, fig_url, crow, history, plot=None):
     fix = (f"{row['SOURCE_UNIT']} → {row['FIX_UNIT']} ({_conv(row['CONVERSION_FACTOR'], row.get('CONVERSION_SHIFT'))} "
            f"into {row['TARGET_UNIT']})"
            if row["RESULT"] == "Suggest fix" else
-           f"none: approve the Usagi row ({row['TEST_NAME']}, {row['SOURCE_UNIT']}) → {_clean(row['OMOP_ID'])} "
+           f"none: add or check the table row ({row['TEST_NAME']}, {row['SOURCE_UNIT']}) → {_clean(row['OMOP_ID'])} "
            f"({_conv(row['CONVERSION_FACTOR'], row.get('CONVERSION_SHIFT'))} into {row['TARGET_UNIT']}, "
            f"already in the conversion table)"
            if row["RESULT"] == USAGI_RESULT else "—")
@@ -307,7 +310,7 @@ _INDEX = """<!DOCTYPE html>
   <p class="text-muted" style="max-width:62rem">Rows that have a numeric value but whose unit could not be harmonized,
   grouped by test and unit (rows without a value are not counted). For each group the concept, the candidate units and
   two independent kinds of evidence (the values against the harmonized values, the reference ranges against the
-  concept's typical ranges) give a suggested fix for <code>omop_injection.tsv</code>, a case to review, or the reason
+  concept's typical ranges) give a suggested unit fix for the harmonisation table, a case to review, or the reason
   there is none. Suggestions are proposals: open an issue on the group page to review one.
   <a href="proposed_omop_injection.tsv">Download the proposed rules (TSV)</a>.</p>
 
@@ -330,16 +333,17 @@ _INDEX = """<!DOCTYPE html>
   </section>
   <section id="list-nd" hidden>
     <p class="text-muted mb-2" style="max-width:62rem">Groups the evidence cannot decide, because there is nothing to
-    compare against: no concept in Usagi, too few harmonized rows for the concept, or no conversion into its unit.
+    compare against: the harmonisation table ignores, rejects or flags the pair, no concept in the table, too few
+    harmonized rows for the concept, or no conversion into its unit.
     The reason says what is missing; these still get a review issue.
     <a href="not_decidable.tsv">Download this list (TSV)</a>.</p>
     <div class="summary-tables">__SUMMARY_ND__</div>
     __TABLE_ND__
   </section>
   <section id="list-val" hidden>
-    <p class="text-muted mb-2" style="max-width:62rem">The secondary rules of <code>omop_injection.tsv</code> checked
+    <p class="text-muted mb-2" style="max-width:62rem">The unit fixes of the harmonisation table checked
     against the data. The rows each rule changed are evaluated with the same engine as the suggestions, as if the rule
-    did not exist: with the unit they had before it, the concept from Usagi alone, and harmonized rows that no rule
+    did not exist: with the unit they had before it, the concept from the table alone, and harmonized rows that no rule
     changed. <b>Confirmed</b>: the engine suggests the rule's unit or one that converts the same way.
     <b>Disagrees</b>: it suggests another one. <b>No effect</b>: the rule fires, but none of its rows harmonize.
     <b>Not confirmed</b>: the evidence picks no unit. <b>Cannot check</b>: nothing to compare against, or too few
@@ -961,7 +965,7 @@ def build(out_dir: Path, data_dir: Path, repo: str, site_url: str, issues: dict,
                    f"<span class='text-muted fw-normal'>({_conv(r['CONVERSION_FACTOR'], r.get('CONVERSION_SHIFT'))} into "
                    f"{html.escape(str(r['TARGET_UNIT']))})</span>")
         elif r["RESULT"] == USAGI_RESULT:
-            fix = (f"Approve in Usagi: ({html.escape(r['TEST_NAME'])}, {html.escape(r['SOURCE_UNIT'])}) → "
+            fix = (f"No unit fix; table row: ({html.escape(r['TEST_NAME'])}, {html.escape(r['SOURCE_UNIT'])}) → "
                    f"{html.escape(str(_clean(r['OMOP_ID'])))} <span class='text-muted fw-normal'>("
                    f"{_conv(r['CONVERSION_FACTOR'], r.get('CONVERSION_SHIFT'))} into {html.escape(str(r['TARGET_UNIT']))}, already in the "
                    f"conversion table)</span>")
@@ -977,7 +981,7 @@ def build(out_dir: Path, data_dir: Path, repo: str, site_url: str, issues: dict,
                        + (f" <span class='text-muted fw-normal'>({html.escape(str(r['VS_CURRENT_RULE']))})</span>"
                           if _clean(r["CURRENT_RULE"]) and _clean(r["VS_CURRENT_RULE"]) else ""))]
         chips = [_chip("Concept", r["CONCEPT_CASE"]), _chip("Unit problem", r["UNIT_CASE"]),
-                 _chip("Usagi pair", str(r["USAGI_PAIR_STATUS"]).lower()), _chip("Needs", _clean(r["NEEDS"]))]
+                 _chip("Table pair", str(r["TABLE_PAIR_STATUS"]).lower()), _chip("Needs", _clean(r["NEEDS"]))]
         btn = ("Open a new review issue" if note.startswith("suggestion changed")
                else (f"Go to issue #{issue['number']}" if issue else "Open review issue"))
         (out_dir / "groups" / f"{gid}.html").write_text(_page(

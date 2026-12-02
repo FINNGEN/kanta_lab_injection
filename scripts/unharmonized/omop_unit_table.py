@@ -6,7 +6,7 @@ Build a per-OMOP-concept unit conversion table.
 
 Logic
 -----
-1. reference_data.get_usagi_mapping()  → OMOP_CONCEPT_ID → omopQuantity  (only these two fields matter)
+1. reference_data.get_mapping()  → OMOP_CONCEPT_ID → omopQuantity  (only these two fields matter)
 2. reference_data.get_unit_conversion() → for each omopQuantity, what units exist
    and what are their pairwise conversions?
 
@@ -42,7 +42,7 @@ def load_lab(approved_only=False):
     """OMOP_CONCEPT_ID → omop_quantity. CONCEPT_NAME isn't in the engine's trimmed
     Usagi mapping table, unlike the old finngen_qc LABfi_ALL.usagi.csv, so it's dropped
     from the output entirely rather than faked."""
-    df = rd.get_usagi_mapping()
+    df = rd.get_mapping()
     if approved_only:
         df = df[df["harmonization_omop::MAPPING_STATUS"] == "APPROVED"]
     df = df[df["harmonization_omop::OMOP_ID"] != "NA"]

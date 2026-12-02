@@ -11,7 +11,7 @@ scripts fall back to kanta_lab_preprocessing's copy next to this repo (src/kanta
 which each engine run refreshes), so both repos read the same table; with no copy either, they stop. Nothing is
 written to disk. The loaders below derive from it what the scripts use:
 
-  get_usagi_mapping()    (TEST_NAME_ABBREVIATION, MEASUREMENT_UNIT) -> OMOP_ID, OMOP_QUANTITY, MAPPING_STATUS, keyed
+  get_mapping()    (TEST_NAME_ABBREVIATION, MEASUREMENT_UNIT) -> OMOP_ID, OMOP_QUANTITY, MAPPING_STATUS, keyed
                          on the unit the engine output carries (after the fix)
   get_unit_conversion()  (OMOP_QUANTITY, source unit, harmonised unit) -> factor, ONLY_TO_OMOP_CONCEPTS
   get_unit_fix_rules()   (test, unit before the fix) -> fixed unit: the secondary-injection rules
@@ -43,6 +43,7 @@ PREPROCESSING_TABLE_FILE = (Path(__file__).resolve().parents[3] / "kanta_lab_pre
 
 TABLE_COLUMNS = ["mapping_status", "TEST_NAME", "MEASUREMENT_UNIT", "UNIT", "concept_id", "concept_name",
                  "has_property", "HARMONISED_UNIT", "CONVERSION"]
+OPTIONAL_COLUMNS = ["ignore_mapping_reason", "mapping_warning_messages"]  # "NA" when the table has none
 _FORMULA = re.compile(r"^[0-9eE.+*/() X-]+$")
 
 
@@ -93,7 +94,10 @@ def get_harmonisation_table(verbose: bool = False, timeout: float = 15.0) -> pd.
     missing = [c for c in TABLE_COLUMNS if c not in t.columns]
     if missing:
         raise ValueError(f"{_SOURCE}: missing columns {missing}")
-    return t[TABLE_COLUMNS].replace("", "NA")
+    for c in OPTIONAL_COLUMNS:
+        if c not in t.columns:
+            t[c] = ""
+    return t[TABLE_COLUMNS + OPTIONAL_COLUMNS].replace("", "NA")
 
 
 def linear_conversion(cf: str) -> str | None:
@@ -120,7 +124,7 @@ def linear_conversion(cf: str) -> str | None:
 
 
 @lru_cache(maxsize=1)
-def get_usagi_mapping(verbose: bool = False) -> pd.DataFrame:
+def get_mapping(verbose: bool = False) -> pd.DataFrame:
     """The mapping: MAPPING_STATUS / OMOP_ID / OMOP_QUANTITY per (TEST_NAME_ABBREVIATION, MEASUREMENT_UNIT), with
     MEASUREMENT_UNIT the unit after the table's fix (UNIT): the unit the engine output's rows carry. A (test, fixed unit) reached from several units keeps its
     APPROVED row first. "NA" for missing values, as in the engine."""
@@ -134,6 +138,16 @@ def get_usagi_mapping(verbose: bool = False) -> pd.DataFrame:
     }).drop_duplicates()
     m = m.assign(_o=(m["harmonization_omop::MAPPING_STATUS"] != "APPROVED")).sort_values("_o", kind="stable")
     return m.drop_duplicates(["TEST_NAME_ABBREVIATION", "MEASUREMENT_UNIT"]).drop(columns="_o").reset_index(drop=True)
+
+
+@lru_cache(maxsize=1)
+def get_pair_reasons(verbose: bool = False) -> dict[tuple[str, str], str]:
+    """(TEST_NAME_ABBREVIATION, MEASUREMENT_UNIT after the fix) -> the table's own explanation of a row that is not
+    approved: ignore_mapping_reason, else mapping_warning_messages ("" when it gives none)."""
+    t = get_harmonisation_table(verbose=verbose)
+    t = t[t["mapping_status"] != "APPROVED"]
+    why = t["ignore_mapping_reason"].where(t["ignore_mapping_reason"] != "NA", t["mapping_warning_messages"])
+    return {k: ("" if w == "NA" else w) for k, w in zip(zip(t["TEST_NAME"], t["UNIT"]), why)}
 
 
 @lru_cache(maxsize=1)

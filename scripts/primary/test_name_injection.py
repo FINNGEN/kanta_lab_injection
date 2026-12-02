@@ -16,6 +16,7 @@ PARQUET defaults to the most recent engine run in /mnt/disks/data/kanta/engine
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -1306,7 +1307,8 @@ def build_parser():
                    help="Min top-unit prevalence (%%) for a TEST_NAME to be unambiguous")
     p.add_argument("--dump-dir", default="/mnt/disks/data/kanta/inject/tmp/", metavar="PATH",
                    help="Private cache: per-test value arrays with person keys (*.npz), per-test "
-                        "results (results/*.json) and, with --plots, the diagnostic PNGs")
+                        "results (results/*.json) and, with --plots, the diagnostic PNGs. Kept in "
+                        "a subfolder per input parquet (<stem>_<hash of path, size, mtime>)")
     p.add_argument("--inject", action="store_true",
                    help="Run the injection engine on all tests (unambiguous + ambiguous)")
     p.add_argument("--dip-threshold", type=float, default=0.05, metavar="FLOAT",
@@ -1350,6 +1352,16 @@ _RELEASE_FILES = [
 ]
 
 
+def input_cache_dir(dump_dir, parquet):
+    """<dump_dir>/<parquet stem>_<id>: the per-test caches (.npz arrays, results/*.json) are keyed
+    by test name only, so each input gets its own folder. The id hashes the input's path, size and
+    mtime, so a rerun of the engine that overwrites the same file also starts a fresh cache."""
+    p = Path(parquet).resolve()
+    st = p.stat()
+    key = hashlib.sha1(f"{p}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:8]
+    return Path(dump_dir) / f"{p.stem}_{key}"
+
+
 def main():
     parser = build_parser()
     args = parser.parse_args()
@@ -1359,6 +1371,8 @@ def main():
             parser.error(f"no engine output found in {ENGINE_DIR}: pass the parquet")
         args.parquet = str(latest)
     print(f"Input: {args.parquet}")
+    args.dump_dir = str(input_cache_dir(args.dump_dir, args.parquet))
+    print(f"Cache: {args.dump_dir}")
     if args.release and (not args.inject or args.test):
         parser.error("--release requires --inject without --test")
 

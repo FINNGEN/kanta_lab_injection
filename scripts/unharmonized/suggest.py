@@ -12,18 +12,29 @@ convert them into the concept's unit, and then weighs two independent kinds of e
   ranges   the group's reference limits × factor against the concept's typical ranges
            (learned from the rows already harmonized, each converted by its own factor).
 
-The result is a suggestion for omop_injection.tsv (source unit → fixed unit), a case
-that needs review, or the reason why nothing can be suggested. The output is a proposal
-for review; the injection table itself is maintained in kanta_lab_preprocessing.
+The result is a suggested unit fix (source unit → fixed unit, a unit-fix row of the harmonisation
+table, DATA/2_Harmonisation/unitFix.tsv in kanta_lab_harmonisation_public), a case that needs review,
+or the reason why nothing can be suggested. The output is a proposal for review. A fixed unit is
+always a unit the table converts FROM (the engine's spelling, e.g. e9/l), never the harmonised UCUM
+unit it converts into (10*9/L): the engine looks the fixed unit up in the table.
 
-Concept (CONCEPT_CASE)
-  Mapped in Usagi, conversion failed     the row already has an OMOP concept
-  Pair waiting for Usagi review          (test, unit) is in Usagi but not approved
+Concept (CONCEPT_CASE), from the table's row for (test, unit) and the test's other rows
+  Mapped in the table, conversion failed the pair is APPROVED with a concept, the rows still fail
   Concept taken from the test's other units   the pair is missing; the test's approved
                                          units agree on one concept
   Test maps to several concepts          the test's approved units point to 2+ concepts;
-                                         every concept's candidates are tried
-  No concept in Usagi                    nothing to convert to
+                                         every concept's candidates are tried, then one concept is
+                                         chosen before the unit: by the ranges when they point to one
+                                         concept only, else by the source unit's property (mmol/l is a
+                                         concentration, not an eGFR); else the values decide alone
+  Ignored in the harmonisation table     the pair is IGNORE: left out on purpose
+  Not approved in the harmonisation table    the pair is NOT-APPROVED (mostly WrongProperty: the unit does
+                                         not fit the concept's property, the very case a unit fix solves):
+                                         evaluated like a missing pair, against the row's own concept and
+                                         the test's approved ones; a suggestion says the row is NOT-APPROVED
+                                         and needs a confirmation (NEEDS)
+  Error in the harmonisation table       the pair is ERROR:* (e.g. PropertyUnitMismatch)
+  No concept in the table                nothing to convert to
 
 Unit (UNIT_CASE)
   Unit missing / Unit is a synonym or incomplete / Unit does not match the values /
@@ -34,19 +45,20 @@ Result (RESULT)
   Suggest fix                            CONFIDENCE High: values (KS or T) and ranges agree;
                                          Medium: one kind of evidence only, or values pass
                                          on the loose MAD test alone
-  Unit is right: approve the Usagi row   the best fit is the group's own unit: nothing to fix in
-                                         omop_injection.tsv, the (test, unit) → concept row in Usagi
-                                         is unchecked or missing (same confidence levels)
+  Unit is right: no unit fix             the best fit is the group's own unit: no unit to fix; the
+                                         (test, unit) → concept row is missing from the table (add it), or
+                                         is there and its conversion fails (check it) (same confidence levels)
   Review: values and ranges disagree
-  Review: needs a split                  the ranges point to two units; omop_injection.tsv
-                                         holds one fix per (test, unit)
-  No unit fits                           none of the concept's units (the conversion-table units into
-                                         its unit) passes; the reason says how far off the ranges are
-  Not decidable: test not in Usagi / test only unchecked in Usagi (no approved unit, so no
-                 concept; the reason names a candidate concept when an unchecked row has one) /
-                 too few harmonized rows / no conversion into the
-                                         concept's unit — nothing to compare against; these
-                                         form the second list (DECIDABLE = no)
+  Review: needs a split                  the ranges point to two units; the table holds one unit fix
+                                         per (test, unit)
+  No unit fits                           none of the concept's units (the table's units into its unit)
+                                         passes; the reason says how far off the ranges are
+  Not decidable: ignored / error in the harmonisation table (the table's own decision or problem for
+                 this pair, with its reason: no fix is suggested around it) / not approved, with no
+                 concept to compare against / test not
+                 in the table / test has no approved row / too few harmonized rows / no conversion
+                 into the concept's unit — nothing to compare against; these form the second list
+                 (DECIDABLE = no)
 
 Only rows with a numeric MEASUREMENT_VALUE are counted; rows without a value never enter.
 Each group's list is decided first, from the cached data alone (no concept, too few harmonized
@@ -69,7 +81,7 @@ PEOPLE, counted from a person key (cityHash64 of FINNGENID) kept with every cach
 Reference texts are never read, only the extracted lower / upper limits. release_check.py checks
 the release files; --release copies nothing when it finds a problem.
 
-Secondary rules: every rule of omop_injection.tsv applied in the run is checked by validate.py with
+Secondary rules: every unit fix of the harmonisation table applied in the run is checked by validate.py with
 this same engine, as if the rule did not exist (validated.tsv; --no-validation skips it). The
 harmonized side never includes rows a rule changed (cleaned-post-inj::MEASUREMENT_UNIT !=
 MEASUREMENT_UNIT), so no rule is checked against its own output.
@@ -137,12 +149,17 @@ COL = dict(
 PERSON = f"cityHash64(toString(`{COL['person']}`))"
 
 CONCEPT_CASES = {
-    "mapped":    "Mapped in Usagi, conversion failed",
-    "unchecked": "Pair waiting for Usagi review",
-    "inferred":  "Concept taken from the test's other units",
-    "several":   "Test maps to several concepts",
-    "noconcept": "No concept in Usagi",
+    "mapped":     "Mapped in the table, conversion failed",
+    "inferred":   "Concept taken from the test's other units",
+    "several":    "Test maps to several concepts",
+    "ignored":    "Ignored in the harmonisation table",
+    "rejected":   "Not approved in the harmonisation table",
+    "tableerror": "Error in the harmonisation table",
+    "noconcept":  "No concept in the table",
 }
+# the table's own decision (or problem) for a pair: no fix is suggested around it. NOT-APPROVED is not one:
+# its rows are evaluated (nd_rejected only when there is no concept to compare against)
+TABLE_DECISIONS = {"ignored": "nd_ignored", "tableerror": "nd_tableerror"}
 UNIT_CASES = {
     "missing":     "Unit missing",
     "synonym":     "Unit is a synonym or incomplete",
@@ -152,25 +169,28 @@ UNIT_CASES = {
     "formula":     "Only a formula conversion exists",
     "lowtarget":   "Too few harmonized rows to compare",
     "unconverted": "Unit not convertible",
-    "usagi_unchecked": "Unit is right; Usagi row unchecked",
-    "usagi_missing":   "Unit is right; Usagi row missing",
-    "usagi_review":    "Unit is right; Usagi row needs review",
+    "row_missing": "Unit is right; table row missing",
+    "row_conversion": "Unit is right; table row does not convert",
     "notassessed": "Not assessed (no concept)",
 }
 RESULTS = {
     "suggest":      "Suggest fix",
-    "usagi":        "Unit is right: approve the Usagi row",
+    "approve":      "Unit is right: no unit fix",
     "conflict":     "Review: values and ranges disagree",
     "split":        "Review: needs a split",
     "nofit":        "No unit fits",
-    "nd_missing":   "Not decidable: test not in Usagi",
-    "nd_unchecked": "Not decidable: test only unchecked in Usagi",
+    "nd_ignored":   "Not decidable: ignored in the harmonisation table",
+    "nd_rejected":  "Not decidable: not approved in the harmonisation table",
+    "nd_tableerror": "Not decidable: error in the harmonisation table",
+    "nd_missing":   "Not decidable: test not in the harmonisation table",
+    "nd_noapproved": "Not decidable: test has no approved row in the table",
     "nd_lowtarget": "Not decidable: too few harmonized rows",
     "nd_noconv":    "Not decidable: no conversion into the concept's unit",
 }
-NOT_DECIDABLE = ("nd_missing", "nd_unchecked", "nd_lowtarget", "nd_noconv")
+NOT_DECIDABLE = ("nd_ignored", "nd_rejected", "nd_tableerror", "nd_missing", "nd_noapproved", "nd_lowtarget",
+                 "nd_noconv")
 
-GROUP_COLS = ["GROUP_ID", "TEST_NAME", "SOURCE_UNIT", "N_ROWS", "N_SUBJECTS", "CONCEPT_CASE", "USAGI_PAIR_STATUS",
+GROUP_COLS = ["GROUP_ID", "TEST_NAME", "SOURCE_UNIT", "N_ROWS", "N_SUBJECTS", "CONCEPT_CASE", "TABLE_PAIR_STATUS",
               "OMOP_ID", "OMOP_NAME", "OMOP_QUANTITY", "TARGET_UNIT", "N_TARGET", "N_TARGET_SUBJECTS", "UNIT_CASE",
               "RESULT", "DECIDABLE", "CONFIDENCE", "FIX_UNIT", "CONVERSION_FACTOR", "CONVERSION_SHIFT", "VALUES",
               "VALUES_DECIDED_BY",
@@ -340,7 +360,7 @@ class Data:
       failed.parquet        every row with a numeric value and no harmonized value: test, unit,
                             raw OMOP id, raw unit spelling, value, limits, lab, year (1 full scan)
       ruled.parquet         every row with a numeric value whose unit a secondary rule
-                            (omop_injection.tsv) changed: cleaned-post-inj::MEASUREMENT_UNIT !=
+                            (the table's unit fixes) changed: cleaned-post-inj::MEASUREMENT_UNIT !=
                             MEASUREMENT_UNIT; for validate.py (1 full scan)
       concepts/<id>.units.tsv / .ranges.tsv / .values.npy
                             per concept: harmonized rows per unit, distinct (lower, upper, factor)
@@ -647,9 +667,11 @@ class Data:
 # Reference tables
 # ---------------------------------------------------------------------------
 
-class Usagi:
+class Mapping:
+    """The harmonisation table as the decision engine uses it (rd.get_mapping() and friends)."""
+
     def __init__(self):
-        m = rd.get_usagi_mapping().copy()
+        m = rd.get_mapping().copy()
         m.columns = ["TEST", "UNIT", "OMOP", "QUANTITY", "STATUS"]
         self.m = m
         self.pair = {(t, u): (s, o) for t, u, s, o in zip(m["TEST"], m["UNIT"], m["STATUS"], m["OMOP"])}
@@ -658,26 +680,34 @@ class Usagi:
         self.approved_pairs = set(zip(app["TEST"], app["UNIT"]))
         self.concept_units = app.groupby("OMOP")["UNIT"].agg(lambda s: sorted(set(s) - {"NA", ""})).to_dict()
         self.tests = set(m["TEST"])
-        unc = m[(m["STATUS"] != "APPROVED") & ~m["OMOP"].isin(["0", "NA"])]
-        self.unchecked_concepts = unc.groupby("TEST")["OMOP"].agg(lambda s: sorted(set(s))).to_dict()
+        other = m[(m["STATUS"] != "APPROVED") & ~m["OMOP"].isin(["0", "NA"])]
+        self.other_concepts = other.groupby("TEST")["OMOP"].agg(lambda s: sorted(set(s))).to_dict()
+        self.reason = rd.get_pair_reasons()
         q = m[~m["QUANTITY"].isin(["NA", ""]) & ~m["OMOP"].isin(["0", "NA"])]
         self.quantity = q.groupby("OMOP")["QUANTITY"].agg(lambda s: s.value_counts().index[0]).to_dict()
         self.name = rd.get_concept_names()
         conv = rd.get_unit_conversion().copy()
         conv.columns = ["QUANTITY", "SRC", "TO", "CF", "ONLY"]
         self.conv = conv.fillna("")
+        # unit -> the properties (quantities) the conversion table lists it under, as source or target
+        uq = pd.concat([self.conv[["SRC", "QUANTITY"]].set_axis(["U", "Q"], axis=1),
+                        self.conv[["TO", "QUANTITY"]].set_axis(["U", "Q"], axis=1)])
+        uq = uq[(uq["U"] != "") & (uq["Q"] != "")]
+        self.unit_quantities = uq.groupby("U")["Q"].agg(set).to_dict()
 
     def candidates(self, omop, target_unit, test):
         """
         Every unit of the concept's quantity that converts into target_unit, directly or through
         other units (vol% → % → ratio), with its overall conversion: value in target = cf · x + shift.
+        Only units the table converts FROM are candidates (a fix sets the row's unit before the
+        lookup): the harmonised target unit itself (UCUM, e.g. 10*9/L) is one only when it is also a
+        source unit; e9/l (× 1 into 10*9/L) stands for it otherwise.
         Conversions are plain factors or linear formulas 'a*X+b' (shift b, e.g. HbA1c % → mmol/mol
         10.93*X-23.50); a row restricted to some OMOP concepts (ONLY_TO_OMOP_CONCEPTS) is used for
         those concepts only. A unit converts as the engine converts it: by its own row into the
         target unit (also a row target → target, e.g. PEth mg/l → mg/l × 0.703), else through the
-        chain. The target unit itself is always a candidate (× 1 unless it has such a row). Units
-        with the same conversion are one candidate, named after the unit Usagi approves for this
-        test, else the target unit, else the first. Other formulas, and factors ≤ 0, are listed
+        chain. Units with the same conversion are one candidate, named after the unit the table
+        approves for this test (a real unit before NA), else the target unit, else the first. Other formulas, and factors ≤ 0, are listed
         apart (not tested).
         """
         q = self.quantity.get(omop)
@@ -711,13 +741,17 @@ class Usagi:
                     A, B = conv[to]
                     conv[src] = (A * a, A * b + B)
                 queue.append(src)
+        if target_unit not in set(c["SRC"]):       # the harmonised unit is not a unit the table converts from
+            conv.pop(target_unit, None)
         merged = {}
         for u, (a, b) in conv.items():
             merged.setdefault((round(np.log10(a), 6), round(b, 6)), (a, b, []))[2].append(u)
         cands = []
         for a, b, units in sorted(merged.values(), key=lambda x: (x[0], x[1])):
-            rep = next((u for u in units if (test, u) in self.approved_pairs), None) \
-                or (target_unit if target_unit in units else sorted(units)[0])
+            # a real unit before "NA" (no unit): u-suhteellinentiheys 1 → kg/l, not NA, when both are approved
+            ordered = sorted(units, key=lambda u: u == "NA")      # stable: table order among real units
+            rep = next((u for u in ordered if (test, u) in self.approved_pairs), None) \
+                or (target_unit if target_unit in units else sorted(units, key=lambda u: (u == "NA", u))[0])
             cands.append(dict(unit=rep, cf=float(f"{a:.10g}"), shift=float(f"{b:.10g}"),
                               same=sorted(u for u in units if u != rep)))
         return cands, sorted(formula - set(conv)), q
@@ -813,19 +847,25 @@ def range_pairs(df, min_cell):
 # One group
 # ---------------------------------------------------------------------------
 
-def resolve_concepts(test, unit, omop_raw, usagi):
-    status, pair_omop = usagi.pair.get((test, unit), ("MISSING", "NA"))
+def resolve_concepts(test, unit, omop_raw, table):
+    status, pair_omop = table.pair.get((test, unit), ("MISSING", "NA"))
     if omop_raw not in ("0", "NA", ""):
         return "mapped", [omop_raw], status
     # the (test, unit) pair is approved with a concept, but the rows carry none: rows evaluated
-    # without the concept they got (validate.py), or a run older than the Usagi table
+    # without the concept they got (validate.py), or a run older than the table
     if status == "APPROVED" and pair_omop not in ("0", "NA", ""):
         return "mapped", [pair_omop], status
-    if status == "UNCHECKED" and pair_omop not in ("0", "NA", ""):
-        return "unchecked", [pair_omop], status
-    approved = usagi.approved.get(test, [])
-    if status == "UNCHECKED" and len(approved) == 1:
-        return "unchecked", approved, status
+    # the table left this pair out on purpose (or holds an error for it): reported, never worked around
+    own = [pair_omop] if pair_omop not in ("0", "NA", "") else []
+    if status == "IGNORE":
+        return "ignored", own, status
+    if status.startswith("ERROR"):
+        return "tableerror", own, status
+    approved = table.approved.get(test, [])
+    # NOT-APPROVED is mostly WrongProperty (the unit does not fit the concept), which a unit fix solves:
+    # compare against the row's own concept and the test's approved ones
+    if status == "NOT-APPROVED":
+        return "rejected", own + [o for o in approved if o not in own], status
     if len(approved) == 1:
         return "inferred", approved, status
     if len(approved) > 1:
@@ -833,19 +873,47 @@ def resolve_concepts(test, unit, omop_raw, usagi):
     return "noconcept", [], status
 
 
-def pre_classify(test, concepts, concept_case, usagi, data, args):
+def pre_classify(test, concepts, concept_case, table, data, args):
     """None when the group can be decided by the evidence, else its not-decidable result key."""
+    if concept_case in TABLE_DECISIONS:
+        return TABLE_DECISIONS[concept_case]
+    if concept_case == "rejected" and not concepts:
+        return "nd_rejected"
     if concept_case == "noconcept":
-        return "nd_missing" if test not in usagi.tests else "nd_unchecked"
+        return "nd_missing" if test not in table.tests else "nd_noapproved"
     usable = []
     for o in concepts:
         if data.target_usable(o):
             usable.append((o, data.target_count(o)[0]))
     if not usable:
         return "nd_lowtarget"
-    if not any(usagi.candidates(o, tu, test)[0] for o, tu in usable):
+    if not any(table.candidates(o, tu, test)[0] for o, tu in usable):
         return "nd_noconv"
     return None
+
+
+def choose_concept(cands, unit, evidence, table, args):
+    """
+    A test that maps to several concepts (creatinine and eGFR, a concentration and a 24h amount): pick the concept
+    before the unit, so that values that happen to fit another concept's scale cannot pick it. Returns
+    (omop, how) or (None, "") when nothing tells the concepts apart (the values then decide alone, as before).
+      1. ranges: enough rows have a range, one concept's candidates match them (≥ --range-pass), no other one does;
+      2. the source unit's property: it is listed under the quantity of exactly one of the concepts.
+    """
+    omops = list(dict.fromkeys(c["omop"] for c in cands))
+    if len(omops) < 2:
+        return None, ""
+    if evidence:
+        best = {o: max((c["range_match"] for c in cands if c["omop"] == o and np.isfinite(c["range_match"])),
+                       default=-1.0) for o in omops}
+        hit = [o for o in omops if best[o] >= args.range_pass]
+        if len(hit) == 1:
+            return hit[0], "ranges"
+    uq = table.unit_quantities.get(unit, set())
+    fit = [o for o in omops if cands and next(c["quantity"] for c in cands if c["omop"] == o) in uq]
+    if len(fit) == 1:
+        return fit[0], "property"
+    return None, ""
 
 
 def same_scale(cands, unit, pick):
@@ -853,14 +921,14 @@ def same_scale(cands, unit, pick):
     return any(c is pick and unit in [c["unit"]] + c["same"] for c in cands)
 
 
-def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda step: None, rows=None, ctx=None):
+def evaluate_group(g, data, table, rules, args, cache_targets, status=lambda step: None, rows=None, ctx=None):
     """Decide one group. Its rows and unit history come from the failed rows by default; validate.py
     passes the rows of one secondary rule instead (rows, ctx: as data.group_rows / group_context)."""
     test, unit, n_rows, omop_raw = g["TEST"], g["UNIT"], int(g["N"]), g["OMOP_RAW"]
     n_people, mc = int(g["P"]), args.min_cell
     # file-safe id; the hash keeps tests apart that differ only in punctuation (". " vs ",")
     gid = f"{slug(test)}__{slug(unit)}-{hashlib.sha1(f'{test}|{unit}'.encode()).hexdigest()[:6]}"
-    concept_case, concepts, pair_status = resolve_concepts(test, unit, omop_raw, usagi)
+    concept_case, concepts, pair_status = resolve_concepts(test, unit, omop_raw, table)
     status("loading the group's rows")
     if rows is None:
         rows = data.group_rows(test, unit)
@@ -882,7 +950,7 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
     cov_ok = share_ok(ranged, np.ones(len(rows), dtype=bool), gpers, mc)
 
     info = dict(GROUP_ID=gid, TEST_NAME=test, SOURCE_UNIT=unit_label(unit), N_ROWS=n_rows, N_SUBJECTS=n_people,
-                CONCEPT_CASE=CONCEPT_CASES[concept_case], USAGI_PAIR_STATUS=pair_status,
+                CONCEPT_CASE=CONCEPT_CASES[concept_case], TABLE_PAIR_STATUS=pair_status,
                 RANGE_COVERAGE=round(coverage, 4) if cov_ok else "", N_RANGED=n_ranged,
                 CURRENT_RULE=(f"{unit_label(unit)} → {unit_label(pending)} (in the table, not in this run)"
                               if pending else "; ".join(f"{unit_label(p)} → {unit_label(unit)}" for p in applied)
@@ -895,7 +963,7 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
 
     cands, formula_units, lowtarget = [], [], []
     light = g.get("LIST") == "not decidable"      # no values or ranges needed, only counts
-    for omop in concepts:
+    for omop in ([] if concept_case in TABLE_DECISIONS else concepts):   # the table's decision: no evidence
         status(f"concept {omop}: harmonized values and typical ranges")
         if omop not in cache_targets or (cache_targets[omop][6] and not light):
             no_clusters = pd.DataFrame(columns=rr.CLUSTER_COLS + ["P_MIN"])
@@ -910,7 +978,7 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
             cache_targets[omop] = (tu, tv, tp, tn, data.target_people(omop), clusters, light)
         tu, tv, tp, tn, tpeople, clusters, _ = cache_targets[omop]
         usable = tu is not None and tn >= args.min_target_n and tpeople >= mc
-        plot["concepts"][omop] = {"target_unit": tu, "name": usagi.name.get(omop, ""),
+        plot["concepts"][omop] = {"target_unit": tu, "name": table.name.get(omop, ""),
                                   # the count is not released below --min-target-n rows or --min-cell
                                   # people, only that it is below
                                   "n_target": tn if usable else dc.BELOW,
@@ -922,7 +990,7 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
         if not usable:
             lowtarget.append(omop)
             continue
-        cs, fs, quantity = usagi.candidates(omop, tu, test)
+        cs, fs, quantity = table.candidates(omop, tu, test)
         formula_units += fs
         for c in cs:
             c.update(omop=omop, target_unit=tu, quantity=quantity, t_vals=tv, t_pers=tp, t_n=tn,
@@ -952,6 +1020,11 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
                  rm_ok=bool(ranged.any()) and share_ok(match, ranged, gpers, mc))
         plot["candidates"][cid] = {"unit": c["unit"], "cf": c["cf"], "shift": c["shift"], "omop": c["omop"],
                                    "target_unit": c["target_unit"], "same": c["same"], "plot": pdata}
+    # several concepts: settle the concept first, the unit within it after (all candidates stay in candidates.tsv)
+    all_cands = cands
+    chosen, chosen_by = choose_concept(cands, unit, evidence, table, args)
+    if chosen:
+        cands = [c for c in cands if c["omop"] == chosen]
     # rows that match exactly one candidate
     if cands and ranged.any():
         M = np.vstack([c["match"] for c in cands])
@@ -959,7 +1032,7 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
         for i, c in enumerate(cands):
             c["assigned"] = float((M[i] & uniq).sum() / ranged.sum())
             c["as_ok"] = share_ok(M[i] & uniq, ranged, gpers, mc)
-    for c in cands:
+    for c in all_cands:
         c.setdefault("assigned", np.nan)
         c.setdefault("as_ok", False)
 
@@ -974,31 +1047,43 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
     two = [c for c in cands if np.isfinite(c["assigned"]) and c["assigned"] >= args.split_share]
     rm = lambda c: share_txt(c["range_match"], c["rm_ok"])     # a candidate's range match, publishable
 
-    if concept_case == "noconcept":
-        if test not in usagi.tests:
+    pair = f"({test}, {unit_label(unit)})"
+    why = table.reason.get((test, unit), "")
+    why = f" ({why})" if why else ""
+    blocked = concept_case in TABLE_DECISIONS or (concept_case == "rejected" and not concepts)
+    if blocked:
+        result = TABLE_DECISIONS.get(concept_case, "nd_rejected")
+        reason = {
+            "ignored": f"The harmonisation table ignores {pair} on purpose{why}, so no fix is suggested.",
+            "rejected": (f"{pair} is NOT-APPROVED in the harmonisation table{why}, and neither the row nor the test "
+                         f"has a concept to compare against."),
+            "tableerror": (f"{pair} is {pair_status} in the harmonisation table{why}: the row needs fixing there "
+                           f"first."),
+        }[concept_case]
+    elif concept_case == "noconcept":
+        if test not in table.tests:
             result = "nd_missing"
-            reason = (f"{test} is not in Usagi at all, so there is no concept to convert to. "
+            reason = (f"{test} is not in the harmonisation table at all, so there is no concept to convert to. "
                       f"It needs to be added and mapped first.")
         else:
-            result = "nd_unchecked"
-            unc = usagi.unchecked_concepts.get(test, [])
-            n_rows_usagi = int((usagi.m["TEST"] == test).sum())
-            reason = (f"{test} has {n_rows_usagi} Usagi entr{'ies' if n_rows_usagi != 1 else 'y'}, all UNCHECKED"
-                      + (f"; they propose concept {', '.join(unc)}, so approving the right row may be enough."
-                         if unc else ", none with a concept yet. It needs a mapping first."))
+            result = "nd_noapproved"
+            oth = table.other_concepts.get(test, [])
+            reason = (f"{test} is in the harmonisation table, but none of its rows is approved"
+                      + (f" (they point to concept {', '.join(oth)})" if oth else "") + ", so there is "
+                      f"no concept to convert to.")
     elif not cands and lowtarget:
         result = "nd_lowtarget"
         reason = "; ".join(
-            f"Concept {o}{' (' + usagi.name[o] + ')' if usagi.name.get(o) else ''} has "
+            f"Concept {o}{' (' + table.name[o] + ')' if table.name.get(o) else ''} has "
             f"too few harmonized rows to compare against" for o in lowtarget) + \
             f" (at least {args.min_target_n} harmonized rows from several people are needed)."
     elif not cands:
         result = "nd_noconv"
         parts = []
         for o in concepts:
-            tu, q = cache_targets[o][0], usagi.quantity.get(o)
+            tu, q = cache_targets[o][0], table.quantity.get(o)
             if not q:
-                parts.append(f"Concept {o} has no quantity in Usagi, so no conversion applies")
+                parts.append(f"Concept {o} has no property (quantity) in the table, so no conversion applies")
             else:
                 parts.append(f"The conversion table has no numeric conversion into {tu} for {q}")
         reason = "; ".join(parts) + (f" (only formula conversions from {', '.join(sorted(set(formula_units)))})"
@@ -1007,7 +1092,7 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
         result = "split"
         reason = ("The ranges point to two units: " + " and ".join(
             f"{c['unit']} ({share_txt(c['assigned'], c['as_ok'])} of the rows with a range)" for c in two[:2])
-            + ". omop_injection.tsv holds one fix per test and unit, so this needs a split by lab or period.")
+            + ". The table holds one unit fix per test and unit, so this needs a split by lab or period.")
     elif best_v and best_r and best_v is best_r and best_v["v"]["_rank"] < 2:
         result, conf, pick = "suggest", "High", best_v
         reason = (f"The values match the harmonized {best_v['target_unit']} values after "
@@ -1055,23 +1140,37 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
                         f"range, which is not the factor of any of these units: the rows may hold another "
                         f"measurement, or a unit outside this concept.")
         tested = {u for c in cands for u in [c["unit"]] + c["same"]}
-        no_conv = sorted({u for o in concepts for u in usagi.concept_units.get(o, [])} - tested - set(formula_units))
+        no_conv = sorted({u for o in concepts for u in table.concept_units.get(o, [])} - tested - set(formula_units))
         if no_conv:
-            txt += (f" Usagi accepts {', '.join(no_conv)} for this concept, but the conversion table has no numeric "
+            txt += (f" The table maps {', '.join(no_conv)} to this concept, but has no numeric "
                     f"conversion from {'it' if len(no_conv) == 1 else 'them'} into {bv['target_unit']}.")
         if formula_units:
             txt += f" Formula conversions are not tested ({', '.join(sorted(set(formula_units)))})."
         reason = txt
 
-    # the best fit is the group's own unit: no unit to change, only the Usagi row is missing
-    if result == "suggest" and pick is not None and pick["unit"] == unit:
-        result = "usagi"
-        reason = (f"The unit {unit_label(unit)} is right: {reason[0].lower()}{reason[1:]} Approving the Usagi row "
-                  f"({test}, {unit_label(unit)}) → {pick['omop']} lets these rows harmonize with the existing "
-                  f"conversion.")
+    # the best fit is the group's own unit (or one with the same conversion): no unit to change, only the
+    # (test, unit) row is missing from the table
+    if result == "suggest" and pick is not None and (pick["unit"] == unit or unit in pick["same"]):
+        result = "approve"
+        row = f"({test}, {unit_label(unit)}) → {pick['omop']}"
+        reason = (f"The unit {unit_label(unit)} is right: {reason[0].lower()}{reason[1:]} "
+                  + (f"The table already has the row {row}, but these rows do not convert: check its conversion."
+                     if pair_status == "APPROVED" else
+                     f"Approving the row {row} (NOT-APPROVED{why}) lets these rows harmonize with the existing "
+                     f"conversion." if concept_case == "rejected" else
+                     f"Adding the row {row} to the harmonisation table lets these rows harmonize with the existing "
+                     f"conversion."))
+
+    # how the concept was chosen among several, and the table's own status of a NOT-APPROVED pair
+    if chosen and not blocked:
+        reason = (f"Concept {chosen} chosen among {len({c['omop'] for c in all_cands})} by "
+                  + ("the reference ranges" if chosen_by == "ranges" else f"the unit's property ({unit_label(unit)} "
+                     f"is a {table.quantity.get(chosen, '?')} unit)") + f". {reason}")
+    if concept_case == "rejected" and not blocked:
+        reason = f"The table has {pair} as NOT-APPROVED{why}. {reason}"
 
     # --- unit case ---
-    if concept_case == "noconcept":
+    if concept_case == "noconcept" or blocked:
         ucase = "missing" if unit == "NA" else "notassessed"
     elif lowtarget and not cands:
         ucase = "lowtarget"
@@ -1083,8 +1182,8 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
         ucase = "nomatch"
     elif unit == "NA":
         ucase = "missing"
-    elif result == "usagi":
-        ucase = {"UNCHECKED": "usagi_unchecked", "MISSING": "usagi_missing"}.get(pair_status, "usagi_review")
+    elif result == "approve":
+        ucase = "row_conversion" if pair_status == "APPROVED" else "row_missing"
     elif pick is not None:
         ucase = "synonym" if abs(pick["cf"] - 1) < 1e-9 and not pick["shift"] else "wrong"
     else:
@@ -1093,20 +1192,30 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
     # --- needs ---
     needs = []
     if result == "nd_missing":
-        needs.append(f"Add {test} to Usagi and map it")
-    elif result == "nd_unchecked":
-        unc = usagi.unchecked_concepts.get(test, [])
-        needs.append(f"Usagi review of {test}" + (f" (proposed concept {', '.join(unc)})" if unc else ""))
+        needs.append(f"Add {test} to the harmonisation table and map it")
+    elif result == "nd_noapproved":
+        oth = table.other_concepts.get(test, [])
+        needs.append(f"An approved row for {test} in the table" + (f" (concept {', '.join(oth)}?)" if oth else ""))
+    elif result == "nd_rejected":
+        needs.append(f"Only if the decision changes: approve ({test}, {unit_label(unit)}) in the table")
+    elif result == "nd_tableerror":
+        needs.append(f"Fix the row ({test}, {unit_label(unit)}) in the table ({pair_status})")
     elif result == "nd_lowtarget":
         needs.append("Harmonized rows for concept " + ", ".join(lowtarget)
                      + " (or a check that this is the right concept)")
     elif result == "nd_noconv":
         needs.append("A numeric conversion into " + ", ".join(
-            f"{cache_targets[o][0]} ({usagi.quantity.get(o) or 'no quantity'})" for o in concepts if o in cache_targets))
-    if pick is not None and (test, pick["unit"]) not in usagi.approved_pairs:
-        needs.append(f"Usagi row ({test}, {pick['unit']}) → {pick['omop']}")
+            f"{cache_targets[o][0]} ({table.quantity.get(o) or 'no quantity'})" for o in concepts if o in cache_targets))
+    if pick is not None and (test, pick["unit"]) not in table.approved_pairs:
+        needs.append(f"Table row ({test}, {unit_label(pick['unit'])}) → {pick['omop']}")
+    if concept_case == "rejected" and result == "suggest":
+        needs.append(f"Confirm: ({test}, {unit_label(unit)}) is NOT-APPROVED in the table{why}")
+    elif concept_case == "rejected" and result == "approve":
+        needs.append(f"Table decision: approve ({test}, {unit_label(unit)}), now NOT-APPROVED{why}")
+    if result == "suggest" and not chosen and len({c["omop"] for c in all_cands}) > 1:
+        needs.append("Check the concept: the test maps to several concepts and only the values chose it")
 
-    for c in cands:
+    for c in all_cands:
         cand_rows.append(dict(GROUP_ID=gid, CAND_ID=c["cid"], OMOP_ID=c["omop"], TARGET_UNIT=c["target_unit"],
                               UNIT=c["unit"], SAME_SCALE_UNITS="|".join(c["same"]), CONVERSION_FACTOR=c["cf"],
                               CONVERSION_SHIFT=c["shift"],
@@ -1132,8 +1241,8 @@ def evaluate_group(g, data, usagi, rules, args, cache_targets, status=lambda ste
         out.update(VALUES=ref["v"]["VALUES"], VALUES_DECIDED_BY=ref["v"]["VALUES_DECIDED_BY"],
                    KS_STAT=ref["v"]["KS_STAT"], RANGE_MATCH=ref["range_match"] if ref["rm_ok"] else "")
     om = out["OMOP_ID"]
-    out["OMOP_NAME"] = usagi.name.get(om, "") if "|" not in str(om) else ""
-    out["OMOP_QUANTITY"] = usagi.quantity.get(om, "") if "|" not in str(om) else ""
+    out["OMOP_NAME"] = table.name.get(om, "") if "|" not in str(om) else ""
+    out["OMOP_QUANTITY"] = table.quantity.get(om, "") if "|" not in str(om) else ""
     if om in cache_targets:
         out["N_TARGET"] = cache_targets[om][3]
         out["N_TARGET_SUBJECTS"] = cache_targets[om][4]
@@ -1309,7 +1418,7 @@ def main():
     rd.set_harmonization_branch(args.harmonization_branch)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     data = Data(args.input, args.dump_dir / slug(Path(args.input).stem), args)
-    usagi = Usagi()
+    table = Mapping()
     rules = load_injection_table(args.unit_fixes)
     print(f"Input: {args.input}\nCurrent injection rules: {len(rules)} "
           f"({args.unit_fixes or 'unit fixes of the harmonisation table, ' + rd.harmonisation_table_source()})")
@@ -1336,9 +1445,9 @@ def main():
     # Which list does each group go to? Decided before any evaluation: no concept, too few
     # harmonized rows, or no conversion into the concept's unit → not decidable. Only needs
     # the per-concept row counts (one scan for all concepts, cached).
-    res = [resolve_concepts(t, u, o, usagi) for t, u, o in zip(agg["TEST"], agg["UNIT"], agg["OMOP_RAW"])]
+    res = [resolve_concepts(t, u, o, table) for t, u, o in zip(agg["TEST"], agg["UNIT"], agg["OMOP_RAW"])]
     data.prefetch_counts({o for _, cs, _ in res for o in cs})
-    pre = [pre_classify(t, cs, case, usagi, data, args) for t, (case, cs, _) in zip(agg["TEST"], res)]
+    pre = [pre_classify(t, cs, case, table, data, args) for t, (case, cs, _) in zip(agg["TEST"], res)]
     agg["CONCEPT_CASE"] = [CONCEPT_CASES[c] for c, _, _ in res]
     agg["OMOP_IDS"] = ["|".join(cs) for _, cs, _ in res]
     agg["LIST"] = ["decidable" if p is None else "not decidable" for p in pre]
@@ -1361,7 +1470,7 @@ def main():
         for i, (_, g) in enumerate(sel.iterrows(), 1):
             st = GroupStatus(f"[{i:>4}/{len(sel)}] {g['TEST']:<28} {unit_label(g['UNIT']):<12} {int(g['N']):>9,}",
                              int(g["N"]))
-            out, crow, plot = evaluate_group(g, data, usagi, rules, args, cache_targets, status=st)
+            out, crow, plot = evaluate_group(g, data, table, rules, args, cache_targets, status=st)
             st.clear()
             groups.append(out)
             cands += crow
@@ -1376,12 +1485,12 @@ def main():
     vdf, val_figs = None, []
     if not args.no_validation:
         import validate
-        vdf, vcands, vplots, val_figs = validate.run(sys.modules[__name__], data, usagi, rules, args, cache_targets)
+        vdf, vcands, vplots, val_figs = validate.run(sys.modules[__name__], data, table, rules, args, cache_targets)
         cands += vcands
         plots.update(vplots)
 
     nd_cols = ["TEST_NAME", "SOURCE_UNIT", "N_ROWS", "N_SUBJECTS", "RESULT", "REASON", "NEEDS", "CONCEPT_CASE",
-               "USAGI_PAIR_STATUS", "OMOP_ID", "OMOP_NAME", "TARGET_UNIT", "N_TARGET", "N_TARGET_SUBJECTS",
+               "TABLE_PAIR_STATUS", "OMOP_ID", "OMOP_NAME", "TARGET_UNIT", "N_TARGET", "N_TARGET_SUBJECTS",
                "RANGE_COVERAGE", "ISSUE_TITLE"]
     gdf = publish_counts(pd.DataFrame(groups).reindex(columns=GROUP_COLS), args.min_target_n, args.min_cell)
     dec_df = gdf[gdf["DECIDABLE"] == "yes"]
