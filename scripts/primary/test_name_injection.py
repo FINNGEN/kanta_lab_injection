@@ -50,6 +50,7 @@ from release_check import check_release                # noqa: E402
 # ---------------------------------------------------------------------------
 
 _COUNTS_MIN = 50  # fixed baseline for the cached query; --min-count filters post-load
+_QUERY_CACHES = ("test_name_counts.tsv", "test_name_details.tsv", "test_name_unit_summaries.tsv")
 
 
 def query_counts(parquet, out="test_name_counts.tsv"):
@@ -1306,7 +1307,8 @@ def build_parser():
     p.add_argument("--prevalence-threshold", type=float, default=98, metavar="FLOAT",
                    help="Min top-unit prevalence (%%) for a TEST_NAME to be unambiguous")
     p.add_argument("--dump-dir", default="/mnt/disks/data/kanta/inject/tmp/", metavar="PATH",
-                   help="Private cache: per-test value arrays with person keys (*.npz), per-test "
+                   help="Private cache: the query tables (test_name_counts/details/unit_summaries.tsv), "
+                        "per-test value arrays with person keys (*.npz), per-test "
                         "results (results/*.json) and, with --plots, the diagnostic PNGs. Kept in "
                         "a subfolder per input parquet (<stem>_<hash of path, size, mtime>)")
     p.add_argument("--inject", action="store_true",
@@ -1382,15 +1384,20 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    # Cached: only written on first run or when missing
-    counts  = query_counts(args.parquet, out=str(out_dir / "test_name_counts.tsv"))
+    # Cached per input: in the input's own --dump-dir subfolder, so a new engine run never reuses them
+    cache_dir = Path(args.dump_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    stale = [f for f in _QUERY_CACHES if (out_dir / f).exists()]
+    if stale:
+        print(f"Note: ignoring {', '.join(stale)} in {out_dir} (old cache location; safe to delete)")
+    counts  = query_counts(args.parquet, out=str(cache_dir / "test_name_counts.tsv"))
     effective_min = 0 if isinstance(args.test, str) else args.min_count
     counts  = counts[counts["COUNT"] > effective_min].reset_index(drop=True)
     details = query_details(args.parquet,
-                            counts_file=str(out_dir / "test_name_counts.tsv"),
-                            out=str(out_dir / "test_name_details.tsv"))
+                            counts_file=str(cache_dir / "test_name_counts.tsv"),
+                            out=str(cache_dir / "test_name_details.tsv"))
     # Rows and people per TEST_NAME x unit: every published group is checked against these
-    summaries = query_summaries(args.parquet, out=str(out_dir / "test_name_unit_summaries.tsv"))
+    summaries = query_summaries(args.parquet, out=str(cache_dir / "test_name_unit_summaries.tsv"))
     units_pub = published_units(summaries, args.min_subjects)
 
     # Recomputed every run → work_dir

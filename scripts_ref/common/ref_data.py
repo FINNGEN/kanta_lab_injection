@@ -80,11 +80,13 @@ class ClickHouseBackend:
         return f"toFloat64OrNull(toString(`{col}`))"
 
     # categories: exactly the cached queries of test_name_injection.py
-    def counts_details(self, out_dir):
-        counts_file = str(Path(out_dir) / "test_name_counts.tsv")
+    def counts_details(self, out_dir=None):
+        """Cached in dump_dir (the input's own subfolder, see make_backend), never in out_dir: a new
+        engine run must not reuse another input's counts."""
+        counts_file = str(self.dump_dir / "test_name_counts.tsv")
         counts  = tni.query_counts(self.parquet, out=counts_file)
         details = tni.query_details(self.parquet, counts_file=counts_file,
-                                    out=str(Path(out_dir) / "test_name_details.tsv"))
+                                    out=str(self.dump_dir / "test_name_details.tsv"))
         return counts, details
 
     def test_values(self, name, mode, unit=None):
@@ -283,6 +285,10 @@ def _round2(x):
 def make_backend(args):
     if args.parquet is None:
         sys.exit(f"No engine output found in {ENGINE_DIR}: pass --input")
+    # one cache folder per input, as test_name_injection.py: every cache in it (query tables, cand_/targ_
+    # arrays, refcand_/refpairs_/refvstats_) is keyed by test name only
+    args.dump_dir = str(tni.input_cache_dir(args.dump_dir, args.parquet))
+    print(f"Cache: {args.dump_dir}")
     if args.backend == "local":
         return LocalBackend(str(args.parquet), args.dump_dir, args.lower_col, args.upper_col)
     return ClickHouseBackend(str(args.parquet), args.dump_dir, args.lower_col, args.upper_col)
@@ -300,8 +306,8 @@ def add_common_args(p):
                    help="clickhouse: as test_name_injection.py (data VM); local: in-memory, small/synthetic parquets only")
     p.add_argument("--out-dir", default=".", metavar="PATH", help="Output directory")
     p.add_argument("--dump-dir", default="/mnt/disks/data/kanta/inject/tmp/", metavar="PATH",
-                   help="Cache directory (shared with test_name_injection.py: same cand_/targ_ arrays; "
-                        "the range caches are refcand_/refpairs_/refvstats_)")
+                   help="Cache directory, a subfolder per input parquet (shared with test_name_injection.py: "
+                        "same query tables and cand_/targ_ arrays; the range caches are refcand_/refpairs_/refvstats_)")
     p.add_argument("--test", default=None, metavar="TEST_NAME",
                    help="Run only this TEST_NAME and print the result (no files)")
     p.add_argument("--lower-col", default=DEF_LOWER, help="Lower reference limit column")

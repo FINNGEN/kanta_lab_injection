@@ -62,7 +62,7 @@ python3 scripts/primary/test_name_injection.py [parquet_file] [options]
 
 ### Caching behaviour
 
-`test_name_counts.tsv`, `test_name_details.tsv` and `test_name_unit_summaries.tsv` are cached after the first ClickHouse query and reused on subsequent runs — delete them to force a re-query. They are always queried with a fixed baseline of `COUNT > 50`; `--min-count` is applied as a post-load filter in Python, so changing it never requires a re-query.
+`test_name_counts.tsv`, `test_name_details.tsv` and `test_name_unit_summaries.tsv` are cached after the first ClickHouse query in the input's own subfolder of `--dump-dir` (as the per-test arrays below), so a new engine run is always queried afresh; delete them there to force a re-query of the same input. (Older versions kept them in `--out-dir`, keyed to nothing: copies left there are ignored, with a note in the log.) They are always queried with a fixed baseline of `COUNT > 50`; `--min-count` is applied as a post-load filter in Python, so changing it never requires a re-query.
 
 `plot_name_level.tsv`, `test_names_exploration_scatter.png`, and `summary_table.md` are always recomputed from the filtered data.
 
