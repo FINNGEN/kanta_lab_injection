@@ -33,6 +33,7 @@ if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 from common import disclosure, injection_engine, split_eval   # noqa: E402
+import injection_metadata                              # noqa: E402
 from common.clickhouse import ENGINE_DIR, clickhouse, latest_engine_output   # noqa: E402  (tni.clickhouse is used by other scripts)
 from plot_exploration import make_scatter_plot         # noqa: E402
 from release_check import check_release                # noqa: E402
@@ -1302,9 +1303,10 @@ def build_parser():
     )
     p.add_argument("parquet", nargs="?", default=None,
                    help=f"Engine output parquet (default: the most recent run in {ENGINE_DIR})")
-    p.add_argument("--min-count", type=int, default=1000, metavar="INT",
+    p.add_argument("--min-count", type=int, default=injection_metadata.DEFAULTS["min_count"], metavar="INT",
                    help="Minimum no-unit records per TEST_NAME to include")
-    p.add_argument("--prevalence-threshold", type=float, default=98, metavar="FLOAT",
+    p.add_argument("--prevalence-threshold", type=float, default=injection_metadata.DEFAULTS["prevalence_threshold"],
+                   metavar="FLOAT",
                    help="Min top-unit prevalence (%%) for a TEST_NAME to be unambiguous")
     p.add_argument("--dump-dir", default="/mnt/disks/data/kanta/inject/tmp/", metavar="PATH",
                    help="Private cache: the query tables (test_name_counts/details/unit_summaries.tsv), "
@@ -1313,11 +1315,12 @@ def build_parser():
                         "a subfolder per input parquet (<stem>_<hash of path, size, mtime>)")
     p.add_argument("--inject", action="store_true",
                    help="Run the injection engine on all tests (unambiguous + ambiguous)")
-    p.add_argument("--dip-threshold", type=float, default=0.05, metavar="FLOAT",
+    p.add_argument("--dip-threshold", type=float, default=injection_metadata.DEFAULTS["dip_threshold"], metavar="FLOAT",
                    help="Hartigan dip test p-value threshold for bimodality detection")
-    p.add_argument("--split-threshold", type=float, default=0.15, metavar="FLOAT",
+    p.add_argument("--split-threshold", type=float, default=injection_metadata.DEFAULTS["split_threshold"],
+                   metavar="FLOAT",
                    help="Minimum relative KS improvement to prefer a split over the global fit")
-    p.add_argument("--min-target-n", type=int, default=30, metavar="INT",
+    p.add_argument("--min-target-n", type=int, default=injection_metadata.DEFAULTS["min_target_n"], metavar="INT",
                    help="Minimum reference records a unit must have to be tested (ambiguous pass)")
     p.add_argument("--force", action="store_true",
                    help="Recompute every test's result instead of reusing <dump-dir>/results/ "
@@ -1326,7 +1329,7 @@ def build_parser():
                    help="Also draw the private diagnostic PNGs into --dump-dir (per comparison, "
                         "bimodal and split figures; drawn from raw values, never released). Off by "
                         "default: they are slow and the website does not use them")
-    p.add_argument("--min-subjects", type=int, default=disclosure.MIN_SUBJECTS, metavar="INT",
+    p.add_argument("--min-subjects", type=int, default=injection_metadata.DEFAULTS["min_subjects"], metavar="INT",
                    help="Minimum people behind every group that is analysed or published: a "
                         "TEST_NAME's no-unit rows, a reference unit, a split side, a listed unit")
     p.add_argument("--test", nargs="?", const=True, default=None, metavar="TEST_NAME",
@@ -1338,7 +1341,7 @@ def build_parser():
                         "Exploration outputs (counts, summary, scatter) go to --dump-dir.")
     p.add_argument("--release", action="store_true",
                    help="After a full --inject run, copy the release files (injection_results.tsv, "
-                        "assignment_summary.md, summary_table.md, plot_data.json.gz, "
+                        "assignment_summary.md, summary_table.md, plot_data.json.gz, injection_metadata.json, "
                         "test_names_exploration_scatter.png) into the repo's data/ "
                         "(not --out-dir, regardless of cwd), after release_check.py finds "
                         "nothing to fix (minimum-N rules). Local copy only — does not commit or push.")
@@ -1350,6 +1353,7 @@ _RELEASE_FILES = [
     "assignment_summary.md",
     "summary_table.md",
     "plot_data.json.gz",
+    injection_metadata.FILENAME,
     "test_names_exploration_scatter.png",
 ]
 
@@ -1478,6 +1482,13 @@ def main():
             import shutil
             shutil.copy2(work_dir / "injection_results.tsv", out_dir / "injection_results.tsv")
             print(f"Copied injection_results.tsv → {out_dir}/")
+
+            # The settings and engine run behind injection_results.tsv, with its sha256 (released with it)
+            settings = {k: getattr(args, k) for k in injection_metadata.DEFAULTS}
+            injection_metadata.write(work_dir / injection_metadata.FILENAME,
+                                     injection_metadata.build(work_dir / "injection_results.tsv", settings,
+                                                              Path(args.parquet).stem))
+            print(f"Wrote {injection_metadata.FILENAME} → {work_dir}/")
 
             problems = check_release(work_dir)
             for msg in problems[:20]:
