@@ -17,15 +17,9 @@ The goal is to identify lab measurements that have a numeric value but are missi
 
 ![scatter](data/test_names_exploration_scatter.png)
 
-*Active threshold: 98% — min count: 500 — 715 TEST_NAMEs, 31,962,504 measurements*
-
-| Threshold | UNAMBIGUOUS test names | UNAMBIGUOUS measurements | AMBIGUOUS test names | AMBIGUOUS measurements | NO_DATA test names | NO_DATA measurements |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 95% | 434 (60.7%) | 26,508,342 (82.9%) | 79 (11.0%) | 4,345,264 (13.6%) | 202 (28.3%) | 1,108,898 (3.5%) |
-| 98% \* | 413 (57.8%) | 24,979,594 (78.2%) | 100 (14.0%) | 5,874,012 (18.4%) | 202 (28.3%) | 1,108,898 (3.5%) |
-| 99% | 392 (54.8%) | 22,954,996 (71.8%) | 121 (16.9%) | 7,898,610 (24.7%) | 202 (28.3%) | 1,108,898 (3.5%) |
-| 100% | 275 (38.5%) | 12,745,902 (39.9%) | 238 (33.3%) | 18,107,704 (56.7%) | 202 (28.3%) | 1,108,898 (3.5%) |
-| **TOTAL** | **715** | | | || |
+The counts per category and prevalence threshold, and the `--min-count` and `--prevalence-threshold` of the
+release, are in [`data/summary_table.md`](data/summary_table.md); every setting of the release is in
+[`data/injection_metadata.json`](data/injection_metadata.json) (see [Release metadata](#release-metadata-injection_metadatajson)).
 
 ---
 
@@ -34,7 +28,7 @@ The goal is to identify lab measurements that have a numeric value but are missi
 | Folder | What it holds |
 | --- | --- |
 | `scripts/common/` | Shared code: the KS / T / MAD engine (`injection_engine.py`), what may be published (`disclosure.py`), `split_eval.py`, the Usagi reference tables (`reference_data.py`), reference-range logic (`ranges.py`), the ClickHouse helper (`clickhouse.py`) |
-| `scripts/primary/` | Primary injection: `test_name_injection.py` (→ `data/injection_results.tsv`), its scatter plot, and `release_check.py` (checks the release files before they are published) |
+| `scripts/primary/` | Primary injection: `test_name_injection.py` (→ `data/injection_results.tsv`), its scatter plot, `release_check.py` (checks the release files before they are published) and `injection_metadata.py` (→ `data/injection_metadata.json`, the settings behind the release) |
 | `scripts/unharmonized/` | Secondary injection: `suggest.py` (suggested fixes for rows that failed harmonization → `data/unharmonized/`), `omop_unit_table.py`, and `make_synthetic.py` for local tests |
 | `scripts/site/` | The website: `build.py` builds everything, `primary.py` the injection results pages, `unharmonized.py` the suggestions portal |
 | `scripts_ref/` | Reference-range experiments (not part of the release) |
@@ -264,7 +258,7 @@ The `NOTES` column in the unified output records the split rationale followed by
 
 ## What is published (minimum N)
 
-The release (`data/injection_results.tsv`, `data/plot_data.json.gz`, the summary tables and the scatter plot) and the website built from it follow FinnGen's rule for exported results: every group they describe comes from at least 5 people (`--min-subjects`). Rows are not people (one person can have hundreds of INR rows), so people are counted throughout: in `test_name_unit_summaries.tsv` for the TEST_NAMEs and units, and from the person key of every value for the compared groups and the split halves. The rules live in `scripts/common/disclosure.py`.
+The release (`data/injection_results.tsv`, `data/plot_data.json.gz`, the summary tables, the scatter plot and `data/injection_metadata.json`) and the website built from it follow FinnGen's rule for exported results: every group they describe comes from at least 5 people (`--min-subjects`). Rows are not people (one person can have hundreds of INR rows), so people are counted throughout: in `test_name_unit_summaries.tsv` for the TEST_NAMEs and units, and from the person key of every value for the compared groups and the split halves. The rules live in `scripts/common/disclosure.py`.
 
 - **Groups.** A TEST_NAME's no-unit rows, a reference unit and each half of a split need at least 5 people to be analysed at all (see above). Rows and people of a compared group are published (`N_*`, `N_*_SUBJECTS`).
 - **Units.** Unit shares are among the units used by at least 5 people (see the unified output).
@@ -275,6 +269,24 @@ The release (`data/injection_results.tsv`, `data/plot_data.json.gz`, the summary
 The test pages draw, per comparison: the candidate and target percentiles; their distributions as overlaid bars between neighbouring percentiles (each bar holds 5% of the rows, so its height is 5% / width; in log10 space when all values are positive) with a smooth line through them (each bar spread as a normal curve of half its width, at least 1/25 of the range), both built from the percentiles alone; and a P5–P25–median–P75–P95 box per side with the mean and the MAD band. The bimodal section draws the fitted components over the candidate's percentiles as bars of equal mass (5% of the rows each).
 
 `scripts/primary/release_check.py [DATA_DIR]` checks the release files for anything that breaks these rules (counts under the minimum, percentiles of small groups, row-level keys or unknown fields in the plot data). `--release` runs it on the new files and copies nothing when it finds a problem.
+
+### Release metadata (`injection_metadata.json`)
+
+Every full `--inject` run writes `injection_metadata.json` next to `injection_results.tsv`, and `--release` copies it
+into `data/` with the other release files. It holds the settings the run used (`min_count`, `prevalence_threshold`,
+`min_target_n`, `min_subjects`, `dip_threshold`, `split_threshold`), the release rules of `disclosure.py`, the engine
+run it was made from (`input_engine_run`), the commit of this repo (`code_commit`, `code_dirty` when `scripts/` had
+uncommitted changes) and the sha256 of the `injection_results.tsv` it describes (`results_sha256`).
+kanta_lab_preprocessing pins `injection_results.tsv` by its sha256, so it can tell which settings are behind the units
+it injects. The argument defaults of `test_name_injection.py` live in `injection_metadata.DEFAULTS`.
+
+For a release made before this file existed, `scripts/primary/injection_metadata.py [--data-dir data/] [--dump-dir DIR | --cache DIR] [--dry-run]`
+writes it without re-running the injection (`"source": "reconstructed"`): `min_count` and `prevalence_threshold` from
+the first line of `data/summary_table.md`; the other settings and the engine run from the private result cache of the
+released tests (`<dump-dir>/<input stem>_<hash>/results/*.json`, whose keys hold the arguments each test was computed
+with). A setting it can't confirm there (no cache on this machine, or result files written after the release was
+committed) is set to its default and listed in `unverified`; `code_commit` is then empty. It stops when the cached
+settings disagree or when more than one cache folder fits (`--cache` picks one).
 
 ---
 

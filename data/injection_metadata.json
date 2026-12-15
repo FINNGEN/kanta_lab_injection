@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "results_file": "injection_results.tsv",
+  "results_sha256": "d8e85d63431e165a908a1abf80f9bc2872f4422f8aa549c4722bb2a6a8f503ca",
+  "settings": {
+    "min_count": 1000,
+    "prevalence_threshold": 98,
+    "min_target_n": 30,
+    "min_subjects": 5,
+    "dip_threshold": 0.05,
+    "split_threshold": 0.15
+  },
+  "release_rules": {
+    "min_subjects": 5,
+    "min_dist_subjects": 60,
+    "min_dist_records": 100
+  },
+  "input_engine_run": "kanta_R15_dev_2026_12_02",
+  "code_commit": null,
+  "code_dirty": null,
+  "written": "2026-12-15",
+  "source": "reconstructed",
+  "unverified": []
+}
